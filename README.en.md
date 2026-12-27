@@ -2,19 +2,34 @@
 
 # EchoBox · 回声盒
 
-[简体中文](README.md) · [Quick start](#quick-start) · [Profiles](#three-button-profiles) · [Offline checker](#offline-checker)
+[简体中文](README.md) · [Quick start](#quick-start) · [Profiles](#three-button-profiles) · [Offline checker](#offline-checker) · [Build from source](DOCUMENTATION.en.md)
 
 Use a Xiaomi Bluetooth Remote 2 Pro to control your Mac. Tap OK to send Return or hold it to copy a selection. Switch to Preview and use the up and down buttons to page through a document.
 
-**macOS 14 or later**　·　**RC003 / RC003-MS**　·　**English / 简体中文**
+**[Download EchoBox for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)**　·　[Corresponding source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-source.zip)　·　[SHA-256 checksums](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt)
+
+**1.0.0 Preview 1 · Build 46**　macOS 14 or later · RC003 and RC003-MS · English and Simplified Chinese
+
+> This preview uses a local signing identity and has not been notarized by Apple. macOS may block the first launch. Verify the source and checksum before proceeding and consult [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 ![Button Mapping with Return on a single press of OK and Copy on a long press](Screenshots/echobox/buttons-en.png)
 
-The OK button above matches the [Confirm & Copy profile](examples/quick-copy.json). This repository contains the user guide, examples and a standalone checker. The app source and installer are private. You can run the checker without installing EchoBox.
+The OK button above matches the [Confirm & Copy profile](examples/quick-copy.json). A tap and a long press each have their own action. The other buttons remain independently configurable.
 
 ## Quick start
 
-If you already have EchoBox, try copying a line of text. Button mapping and scrolling work without an audio driver.
+Unzip the app download, drag `回声盒.app` into Applications and open it. If you are upgrading, export a backup in **Settings** and quit the previous version before replacing it. Button mapping and scrolling work without an audio driver.
+
+<details>
+<summary>Verify the download</summary>
+
+In Terminal, change to the folder containing the ZIP and run the command below. Compare all 64 hexadecimal characters with the line for the same filename in [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt). Do not run the app if the values differ.
+
+```sh
+shasum -a 256 EchoBox-1.0.0-preview.1-macos-arm64.zip
+```
+
+</details>
 
 1. Pair the remote in macOS Bluetooth settings. Open **Connect** in EchoBox and check that the remote is connected.
 2. In **Settings**, check Bluetooth, Input Monitoring and Accessibility. Some versions of macOS label the last permission **Device Control and Data Access**.
@@ -83,3 +98,9 @@ In **Focus**, choose the app, click **Learn Scroll Region** and select the docum
 **Echo** starts with history off. When enabled, you can limit capture to specific apps, choose whether to keep recordings and search by app or text. Keep entries for 7, 30 or 90 days, or indefinitely. Local MCP clients require separate authorization. Your dictation tool handles audio according to its own settings and terms.
 
 The screenshots show the running app with demo device status, apps and button assignments. Keep personal backups, recordings, transcripts, logs and authorization details out of public reports.
+
+## Source and license
+
+[Build, test and sign locally](DOCUMENTATION.en.md) · [Release notes](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.1) · [Copyright and attribution](COPYRIGHT.en.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+This repository includes the complete app source, resources, tests and packaging scripts for the preview. Code is licensed under [GPL-3.0-only](LICENSE.md). The examples and checker work independently.
