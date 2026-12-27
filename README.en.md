@@ -2,34 +2,62 @@
 
 # EchoBox · 回声盒
 
-[简体中文](README.md) · [Quick start](#quick-start) · [Profiles](#three-button-profiles) · [Offline checker](#offline-checker) · [Build from source](DOCUMENTATION.en.md)
+[简体中文](README.md) · [Install and first launch](#install-and-first-launch) · [Quick start](#quick-start) · [Profiles](#three-button-profiles) · [Offline checker](#offline-checker) · [Build from source](DOCUMENTATION.en.md)
 
 Use a Xiaomi Bluetooth Remote 2 Pro to control your Mac. Tap OK to send Return or hold it to copy a selection. Switch to Preview and use the up and down buttons to page through a document.
 
-**[Download EchoBox for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)**　·　[Corresponding source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-source.zip)　·　[SHA-256 checksums](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt)
+**[Download DMG for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg)**　·　[App ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)　·　[Source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt)
 
 **1.0.0 Preview 1 · Build 46**　macOS 14 or later · RC003 and RC003-MS · English and Simplified Chinese
 
-> This preview uses a local signing identity and has not been notarized by Apple. macOS may block the first launch. Verify the source and checksum before proceeding and consult [Apple’s guidance](https://support.apple.com/en-us/102445).
+> This preview is locally signed and has not been notarized by Apple. macOS may block the first launch. Check the download source and checksum before following the [illustrated guide](#install-and-first-launch).
 
 ![Button Mapping with Return on a single press of OK and Copy on a long press](Screenshots/echobox/buttons-en.png)
 
 The OK button above matches the [Confirm & Copy profile](examples/quick-copy.json). A tap and a long press each have their own action. The other buttons remain independently configurable.
 
-## Quick start
+## Install and first launch
 
-Unzip the app download, drag `回声盒.app` into Applications and open it. If you are upgrading, export a backup in **Settings** and quit the previous version before replacing it. Button mapping and scrolling work without an audio driver.
+### 1. Download and verify
+
+Choose the [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg) or [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip) from the [project release page](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.1). Both contain the same complete app. If you are upgrading, export a backup in EchoBox **Settings** and quit the previous version first.
 
 <details>
-<summary>Verify the download</summary>
+<summary>How do I verify the SHA-256 checksum?</summary>
 
-In Terminal, change to the folder containing the ZIP and run the command below. Compare all 64 hexadecimal characters with the line for the same filename in [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt). Do not run the app if the values differ.
+If you saved the file in Downloads, run this command in Terminal. For the app ZIP, change the filename extension from `.dmg` to `.zip`.
 
 ```sh
-shasum -a 256 EchoBox-1.0.0-preview.1-macos-arm64.zip
+shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.1-macos-arm64.dmg"
 ```
 
+Compare all 64 characters with the entry for the same filename in [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt). The DMG for this release has SHA-256 `4ff25952813224c8092926d9c37a771b20c4ccf95876001a9a77302f1c9c9f67`. **Stop if the values differ.**
+
 </details>
+
+### 2. Drag EchoBox to Applications
+
+Double-click the DMG. Drag the app on the left to **Applications** on the right. Wait for the copy to finish, then eject EchoBox in Finder. If you chose the ZIP, unzip it and move `回声盒.app` to Applications.
+
+![The EchoBox disk image in Finder with the app on the left and the Applications folder on the right](Screenshots/install/drag-to-install.png)
+
+### 3. Open EchoBox from Applications
+
+Double-click **EchoBox**. Finder may show the name `回声盒.app`. If it opens normally, continue to [Quick start](#quick-start).
+
+If macOS **can’t verify the developer** or **can’t check the app for malicious software**, dismiss the alert. Proceed only if you trust the source, the checksum matches and you understand the risk. **Stop if macOS says the app is damaged, will harm your Mac or contains malware.**
+
+1. Go to **System Settings → Privacy & Security** and scroll to **Security**.
+2. Find the notice for EchoBox and click **Open Anyway**. Some versions show **Open** first.
+3. Check the app name, confirm and authenticate if prompted. Leave system-wide security protections enabled.
+
+![Illustrated path through System Settings, Privacy and Security, and Security to Open Anyway for EchoBox](Screenshots/install/first-open-en.png)
+
+The illustration may differ from your version of macOS. [Apple’s guide](https://support.apple.com/en-us/guide/mac-help/mh40616/mac) notes that the button is available for about an hour after a launch attempt. If the DMG fails to mount without a security warning, you can download and verify the ZIP separately. For other alerts, see [Apple’s safety guidance](https://support.apple.com/en-us/102445).
+
+## Quick start
+
+Button mapping and scrolling work without an audio driver. After opening the app, grant permissions for the features you use.
 
 1. Pair the remote in macOS Bluetooth settings. Open **Connect** in EchoBox and check that the remote is connected.
 2. In **Settings**, check Bluetooth, Input Monitoring and Accessibility. Some versions of macOS label the last permission **Device Control and Data Access**.
@@ -97,7 +125,7 @@ In **Focus**, choose the app, click **Learn Scroll Region** and select the docum
 
 **Echo** starts with history off. When enabled, you can limit capture to specific apps, choose whether to keep recordings and search by app or text. Keep entries for 7, 30 or 90 days, or indefinitely. Local MCP clients require separate authorization. Your dictation tool handles audio according to its own settings and terms.
 
-The screenshots show the running app with demo device status, apps and button assignments. Keep personal backups, recordings, transcripts, logs and authorization details out of public reports.
+The app screenshots use demo data. The installation image shows the real Finder window. The settings image is an illustration. Keep personal backups, recordings, transcripts, logs and authorization details out of public reports.
 
 ## Source and license
 

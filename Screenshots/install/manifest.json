@@ -1,0 +1,35 @@
+{
+  "batch": "echobox-preview1-dmg",
+  "date": "2026-12-27",
+  "purpose": "Finder capture of the signed Build 46 DMG and two localized illustrations of the first-launch settings. No personal settings are shown.",
+  "storage": "GitHub · bsstxbel/EchoBox · Screenshots/install",
+  "items": [
+    {
+      "file": "drag-to-install.png",
+      "format": "PNG",
+      "width": 1520,
+      "height": 944,
+      "bytes": 1321082,
+      "sha256": "afa389413d4645638b817a2f279a26e00cf72297c7c99f43023112eb1f230fc6",
+      "url": "https://github.com/bsstxbel/EchoBox/blob/main/Screenshots/install/drag-to-install.png"
+    },
+    {
+      "file": "first-open-en.png",
+      "format": "PNG",
+      "width": 1520,
+      "height": 508,
+      "bytes": 532686,
+      "sha256": "453c6874a7427b4cf842d200f70ddbaf87b637af3aae72026e5329f23b093f4a",
+      "url": "https://github.com/bsstxbel/EchoBox/blob/main/Screenshots/install/first-open-en.png"
+    },
+    {
+      "file": "first-open-zh-Hans.png",
+      "format": "PNG",
+      "width": 1520,
+      "height": 508,
+      "bytes": 525002,
+      "sha256": "c223aa19860d1e10b0d4ba481d01fc9157c83700fa490a17e1645b65958e486f",
+      "url": "https://github.com/bsstxbel/EchoBox/blob/main/Screenshots/install/first-open-zh-Hans.png"
+    }
+  ]
+}

@@ -50,6 +50,20 @@ scripts/install-rc003-app.sh "$PWD/builds/1.0.0-build46/回声盒-1.0.0.zip"
 
 打包脚本在签名前清理可执行文件的调试路径，并再次解开生成的 ZIP 进行签名和路径检查。开发者无需获取发布者的证书或私钥。若安装器拒绝不同身份签名的现有应用，请保留现有安装并在隔离环境中测试自己的构建。
 
+## 制作拖拽安装 DMG
+
+此步骤可选。Build 46 发布后，DMG 脚本加入了 [main 分支](https://github.com/bsstxbel/EchoBox/tree/main/scripts/dmg)。如使用原始标签或源码 ZIP，请先将 main 中的 `scripts/dmg` 目录复制到同一位置。使用 Python 3.11 或更高版本，先按上节生成自己签名的 ZIP，推出已挂载的 EchoBox 镜像。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install ds-store==1.3.4 mac-alias==2.2.4
+.venv/bin/python scripts/dmg/build.py \
+  "builds/1.0.0-build46/回声盒-1.0.0.zip" \
+  "builds/EchoBox-1.0.0-build46.dmg"
+```
+
+脚本检查 ZIP 中应用的固定签名，用 AppKit 绘制双分辨率背景，再创建和签名只读镜像。它会重新挂载镜像，核对应用内容和「应用程序」链接，并输出 SHA-256。已有同名目标时停止。该操作不安装应用，也不提交 Apple 公证。
+
 ## 验收一次真实连接
 
 | 检查 | 预期结果 |

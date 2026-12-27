@@ -50,6 +50,20 @@ The installer checks the bundle identifier, signature and build number. If the a
 
 Packaging strips local debug paths before signing, then extracts the finished ZIP to check its signature and paths. You do not need the publisher’s certificate or private key. If the installer detects a different signing identity on an existing app, keep that installation and test your own build separately.
 
+## Create a drag-to-install DMG
+
+This step is optional. The [DMG scripts on main](https://github.com/bsstxbel/EchoBox/tree/main/scripts/dmg) were added after the Build 46 tag. If you started from the original tag or source ZIP, copy `scripts/dmg` from main into the same location first. Use Python 3.11 or later. Build your own signed ZIP as described above and eject any mounted EchoBox image.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install ds-store==1.3.4 mac-alias==2.2.4
+.venv/bin/python scripts/dmg/build.py \
+  "builds/1.0.0-build46/回声盒-1.0.0.zip" \
+  "builds/EchoBox-1.0.0-build46.dmg"
+```
+
+The script checks the pinned signature of the app, draws the two-resolution background with AppKit and signs a read-only image. It remounts the image, compares the app files, verifies the Applications link and prints the SHA-256 checksum. It stops if the output exists. It does not install the app or submit it for Apple notarization.
+
 ## Check a real remote
 
 | Check | Expected result |

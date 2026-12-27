@@ -2,34 +2,62 @@
 
 # 回声盒 · EchoBox
 
-[English](README.en.md) · [快速开始](#快速开始) · [键位方案](#三套键位方案) · [离线校验](#离线校验) · [从源码构建](DOCUMENTATION.md)
+[English](README.en.md) · [安装与首次打开](#安装与首次打开) · [快速开始](#快速开始) · [键位方案](#三套键位方案) · [离线校验](#离线校验) · [从源码构建](DOCUMENTATION.md)
 
 用小米蓝牙遥控器 2 Pro 操作 Mac。轻按确定键回车，长按复制选中的文字。切到「预览」，上下键就能给文档翻页。
 
-**[下载回声盒 · Apple 芯片 Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)**　·　[对应源码](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-source.zip)　·　[SHA-256 校验值](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt)
+**[下载 DMG · Apple 芯片 Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg)**　·　[应用 ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)　·　[对应源码](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt)
 
 **1.0.0 预览版 1 · Build 46**　适用于 macOS 14 及以上，支持 RC003 和 RC003-MS。应用提供简体中文和英文界面。
 
-> 此预览版使用本地签名，未经 Apple 公证。macOS 可能阻止首次打开。遇到安全提示时请先核对来源和校验值，再阅读 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
+> 此预览版使用本地签名，未经 Apple 公证。macOS 可能阻止首次打开。请先核对下载来源和校验值，再按[图文教程](#安装与首次打开)操作。
 
 ![按键映射界面，确定键单击回车，长按复制](Screenshots/echobox/buttons-zh-Hans.png)
 
 图中的确定键对应[确认与复制方案](examples/quick-copy.json)。轻按与长按各自触发一个动作，其他按键仍可单独设置。
 
-## 快速开始
+## 安装与首次打开
 
-下载并解压应用 ZIP，将 `回声盒.app` 拖入「应用程序」后打开。升级前可在「设置」中导出备份，再退出原应用。按键映射和翻页无需音频驱动。
+### 1. 下载并核对文件
+
+从[本项目的发布页](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.1)下载 [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg) 或 [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)，两者包含相同的完整应用。升级前请在回声盒的「设置」中导出备份，再退出旧版。
 
 <details>
-<summary>核对下载文件</summary>
+<summary>如何核对 SHA-256？</summary>
 
-在「终端」进入 ZIP 所在目录，运行以下命令。将输出的 64 位十六进制值与 [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt) 中相同文件名的那一行逐位比对。若不一致，请勿运行。
+若文件保存在「下载」文件夹，在「终端」中运行以下命令。下载 ZIP 时将文件名末尾的 `.dmg` 换成 `.zip`。
 
 ```sh
-shasum -a 256 EchoBox-1.0.0-preview.1-macos-arm64.zip
+shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.1-macos-arm64.dmg"
 ```
 
+将结果与 [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt) 中同名文件的 64 位校验值逐位比对。此版本 DMG 的校验值为 `4ff25952813224c8092926d9c37a771b20c4ccf95876001a9a77302f1c9c9f67`。**如果不一致，请勿打开。**
+
 </details>
+
+### 2. 拖入「应用程序」
+
+双击 DMG，把左侧的「回声盒」拖到右侧的「应用程序」（Applications）。等待复制完成，在访达中推出 EchoBox 磁盘映像。如果下载的是 ZIP，解压后将 `回声盒.app` 拖到「应用程序」。
+
+![回声盒安装窗口实拍，左侧是回声盒，右侧是 Applications 文件夹](Screenshots/install/drag-to-install.png)
+
+### 3. 从「应用程序」打开回声盒
+
+双击「回声盒」。如果应用正常打开，直接前往[快速开始](#快速开始)。
+
+如果 macOS 提示**无法验证开发者**或**无法检查是否含有恶意软件**，先关闭提示。仅当你信任下载来源、校验值一致并了解风险时，才按以下步骤继续。**若系统提示应用已损坏、会损害电脑或检测到恶意软件，请停止安装。**
+
+1. 打开「系统设置」→「隐私与安全性」，向下滚动到「安全性」。
+2. 找到回声盒对应的提示，点「仍要打开」。部分系统会先显示「打开」。
+3. 核对应用名称，按系统提示确认并验证身份。无需关闭系统安全保护。
+
+![首次打开示意图，依次进入系统设置、隐私与安全性、安全性，在回声盒旁选择仍要打开](Screenshots/install/first-open-zh-Hans.png)
+
+图为操作示意，各版本界面可能不同。根据 [Apple 的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)，按钮通常只在尝试打开后约一小时内可用。若 DMG 无法挂载且系统没有显示安全警告，可另行下载并核对 ZIP。遇到其他安全提示，请参阅 [Apple 安全指南](https://support.apple.com/zh-cn/102445)。
+
+## 快速开始
+
+按键映射和翻页无需音频驱动。首次打开后，再按所需功能授予权限。
 
 1. 在 macOS 的蓝牙设置中配对遥控器。打开回声盒的「连接」页，确认已连接。
 2. 在「设置」中检查蓝牙、输入监控和辅助功能权限。部分系统会将辅助功能显示为「设备控制和数据访问」。
@@ -97,7 +125,7 @@ python3 tools/check_profiles.py examples/*.json
 
 「回声」默认关闭记录。开启后可以限定 App、单独决定是否保留录音，并按文字或 App 搜索。保留期可以选择 7 天、30 天、90 天或永久。本机 MCP 客户端需要单独授权。语音工具如何处理音频取决于该工具的设置和服务条款。
 
-配图取自回声盒的运行窗口，使用演示设备、应用列表和键位。分享问题时请勿附上个人备份、录音、转写、日志或授权信息。
+应用截图使用演示设备、应用列表和键位。安装图取自实际 DMG 窗口，系统设置图为示意。分享问题时请勿附上个人备份、录音、转写、日志或授权信息。
 
 ## 源码和许可
 
