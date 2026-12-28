@@ -893,6 +893,17 @@
 "local.sidebar.remote" = "Remote";
 "local.sidebar.system" = "System";
 "local.sidebar.voice" = "Voice";
+"local.update.check" = "Check for Updates";
+"local.update.checking" = "Checking and verifying the download…";
+"local.update.error" = "Could not check for updates. Check your connection and retry.";
+"local.update.hint" = "Check releases and previews. Downloads a package for verification.";
+"local.update.install" = "Install and Relaunch";
+"local.update.install_error" = "Installation failed. Check write access to EchoBox in Applications.";
+"local.update.invalid" = "Verification failed. Update cancelled.";
+"local.update.latest" = "Up to date";
+"local.update.ready" = "Update available";
+"local.update.reopen" = "Quit and reopen EchoBox.";
+"local.update.title" = "Software Update";
 "local_features.active_profile" = "Manual Profile";
 "local_features.auto_switch" = "Match the Foreground App";
 "local_features.back" = "Button Mapping";
@@ -1229,7 +1240,7 @@
 "onboarding.voice_tool.guide.configure_other.detail" = "In Voice Input Tool’s shortcut settings, set “Hold to Talk” or “Long Press Mode” to Fn";
 "onboarding.voice_tool.guide.configure_typeless" = "Press to start and stop";
 "onboarding.voice_tool.guide.configure_typeless.detail" = "Set Typeless to start voice typing with one Fn press and stop with another. Follow the voice-button instructions on the next page";
-"onboarding.voice_tool.guide.configure_vokie" = "Enable live voice input";
+"onboarding.voice_tool.guide.configure_vokie" = "Set Hold to Talk to Fn in Vokie";
 "onboarding.voice_tool.guide.continue_hint" = "Review and click each step on the right before continuing";
 "onboarding.voice_tool.guide.detail" = "Review every step for the selected app. EchoBox never changes third-party settings";
 "onboarding.voice_tool.guide.image_missing" = "The setup screenshot is unavailable. Reopen EchoBox and try again";
@@ -1238,7 +1249,8 @@
 "onboarding.voice_tool.guide.open_other.detail" = "Choose the matching virtual microphone in your dictation app.";
 "onboarding.voice_tool.guide.open_typeless" = "Open Typeless";
 "onboarding.voice_tool.guide.open_typeless.detail" = "Start Typeless and leave it running in the background";
-"onboarding.voice_tool.guide.open_vokie" = "Vokie needs to be open";
+"onboarding.voice_tool.guide.other_toggle" = "Check that Fn is set to toggle dictation";
+"onboarding.voice_tool.guide.other_toggle.detail" = "Your previous setting is preserved. Check that pressing Fn once starts dictation and pressing it again stops it";
 "onboarding.voice_tool.guide.release_system_fn" = "Set the macOS Fn action to Do Nothing";
 "onboarding.voice_tool.guide.release_wechat_feishu_fn" = "Clear WeChat and Feishu app Fn shortcuts";
 "onboarding.voice_tool.guide.screenshot.feishu_app" = "Feishu";
@@ -1252,6 +1264,8 @@
 "onboarding.voice_tool.guide.select_microphone.detail" = "In the voice app, choose the same microphone selected on EchoBox’s audio page";
 "onboarding.voice_tool.guide.select_step" = "Click a step above to view its setup instructions";
 "onboarding.voice_tool.guide.title" = "Set up your voice app";
+"onboarding.voice_tool.guide.vokie_microphone" = "Use the same mic in Vokie and EchoBox";
+"onboarding.voice_tool.guide.vokie_toggle" = "Keep Press to Start/Stop set to Fn in Vokie";
 "onboarding.voice_tool.guide.zoom" = "Click to enlarge";
 "onboarding.voice_tool.input_source.current" = "Current input source";
 "onboarding.voice_tool.input_source.unknown" = "Unknown";
@@ -1778,10 +1792,12 @@
 "voice_input.header.hold" = "%@ uses hold-to-talk";
 "voice_input.header.missing" = "Install %@ first";
 "voice_input.header.other" = "Speak and see text: hold to talk, release to stop—move faster";
+"voice_input.header.toggle" = "%@ uses Press to Start/Stop";
 "voice_input.header.typeless" = "Typeless uses tap-to-talk only";
 "voice_input.header.typeless_simulated" = "Hold the remote’s voice button. EchoBox sends the start and stop shortcuts to Typeless.";
 "voice_input.hold.detail" = "Use the tool's own voice shortcut; EchoBox only captures audio";
 "voice_input.hold.title" = "The tool's own voice key";
+"voice_input.legacy.use_hold" = "Switch to Hold to Talk";
 "voice_input.mode.ask.subtitle" = "Fn + Space → Fn";
 "voice_input.mode.ask.subtitle_key" = "%@ + Space";
 "voice_input.mode.ask.tag" = "Typeless preset";
@@ -1836,6 +1852,7 @@
 "voice_input.steps.qianwen_default_shortcut" = "Qianwen uses Right Option as its default voice shortcut; selecting it switches EchoBox automatically";
 "voice_input.steps.speak_release" = "Say something";
 "voice_input.steps.tap_remote" = "Tap the voice key";
+"voice_input.steps.toggle_shortcut" = "Set Press to Start/Stop in **%@** to **Fn**";
 "voice_input.steps.typeless_ask_shortcut" = "In Typeless, set Ask Anything to Fn + Space";
 "voice_input.steps.typeless_ask_shortcut_key" = "Set Typeless Ask Anything to **%@ + Space**";
 "voice_input.steps.typeless_enable_fn_tap" = "Choose **%@** in EchoBox and select **Fn Voice Input** here";
@@ -1874,6 +1891,7 @@
 "voice_input.test.field_label" = "Voice input test field";
 "voice_input.test.placeholder" = "Click here and try saying a sentence using the voice button.";
 "voice_input.test.title" = "Give it a try";
+"voice_input.test.toggle" = "Test voice input here";
 "voice_input.title" = "Voice Input";
 "voice_input.tool.activate.failed" = "Could not open %@. Try again.";
 "voice_input.tool.activate.opened" = "Opened %@";
@@ -1918,6 +1936,8 @@
 "voice_input.voice_key.fn_required.detail" = "This mode requires Fn tap; Switch the voice key to Fn first";
 "voice_input.voice_key.fn_required.title" = "This tool needs Fn";
 "voice_input.voice_key.title" = "Voice trigger key";
+"voice_input.vokie.hold" = "Set Hold to Talk in Vokie to the voice key above.";
+"voice_input.vokie.toggle" = "Set Press to Start/Stop to Fn in Vokie.";
 "voice_input.website" = "Website";
 "voice_silence_notice.text" = "No sound for %d seconds. Press the voice key once to stop.";
 "voice_silence_notice.title" = "Still recording";

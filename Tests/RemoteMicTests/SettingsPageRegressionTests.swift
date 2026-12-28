@@ -3424,6 +3424,8 @@ struct SettingsPageRegressionTests {
         #expect(labelSource.contains(".font(.system(size: 10, weight: .medium))"))
         #expect(labelSource.contains(".fixedSize(horizontal: true, vertical: false)"))
         #expect(labelSource.contains("minHeight: 34"))
-        #expect(!labelSource.contains("minimumScaleFactor"))
+        // Only the title tightens to make room for the navigation guide.
+        let hint = try #require(labelSource.range(of: "Text(shortcutHint)"))
+        #expect(!labelSource[hint.lowerBound...].contains("minimumScaleFactor"))
     }
 }

@@ -4,6 +4,35 @@ import AppKit
 final class GlobalNavigation {
     typealias Item = NavigationAX.Item
     static let directions: [RemoteButton] = [.up,.down,.left,.right]
+    // A wide control can lead to several narrower ones. Remember the actual
+    // path only while both endpoints are still present at their old positions.
+    struct Route {
+        private var steps: [(from: Item, to: Item, back: RemoteButton)] = []
+
+        func previous(_ items: [Item], from origin: Item, direction: RemoteButton) -> Item? {
+            guard let step = steps.last, step.back == direction, step.to.node == origin.node,
+                  step.to.frame == origin.frame else { return nil }
+            return items.first { $0.node == step.from.node && $0.frame == step.from.frame }
+        }
+
+        mutating func move(from: Item, to: Item, direction: RemoteButton) {
+            if let last = steps.last, last.to.node != from.node || last.to.frame != from.frame { steps.removeAll() }
+            if let last = steps.last, last.back == direction, last.from.node == to.node,
+               last.from.frame == to.frame { steps.removeLast(); return }
+            let back: RemoteButton
+            switch direction {
+            case .up: back = .down
+            case .down: back = .up
+            case .left: back = .right
+            case .right: back = .left
+            default: return
+            }
+            steps.append((from,to,back))
+            if steps.count > 32 { steps.removeFirst() }
+        }
+    }
+    private var route = Route()
+    private var queuedDirection: RemoteButton?
     private let reader = DispatchQueue(label:"EchoBox.navigation.scan",qos:.userInitiated)
     private lazy var motion = MousePointerMotionController()
     private var ax: NavigationAX?
@@ -23,7 +52,9 @@ final class GlobalNavigation {
     private var pendingClick: AXUIElement?
     private var startedPointer = false
     private var pausedUntil: TimeInterval = 0
-    private var scrollKey: RemoteButton?
+    private var awaitingScroll = false
+    private var scrollTimer: Timer?
+    private var scrollRelease: TimeInterval?
     private var emptyAnchor: Item?
     private var panels = [NSPanel]()
     private var hoverOrigin: CGPoint?
@@ -52,7 +83,7 @@ final class GlobalNavigation {
     private func refresh() {
         guard let ax else { return }
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == ax.pid else { close(); return }
-        guard !reading, !busy else { return }
+        guard !reading, !busy, scrollTimer == nil else { return }
         reading = true
         let token = generation
         NavigationAX.scanQueue(for: ax.pid, external: reader).async { [weak self] in
@@ -65,6 +96,8 @@ final class GlobalNavigation {
                 else {
                     self.hide()
                     if !self.missingWindow && self.snapshot == nil { self.tip(LocalizationStore.currentText("echo.navigation.window")) }
+                    self.queuedDirection = nil
+                    self.awaitingScroll = false
                     self.missingWindow = true
                 }
             }
@@ -73,7 +106,11 @@ final class GlobalNavigation {
 
     static func nearest(_ items: [Item], to previous: Item) -> Item? {
         if let same = items.first(where:{ $0.node == previous.node }) { return same }
-        let peers = items.filter { $0.region == previous.region }
+        var peers = items.filter { $0.region == previous.region }
+        if previous.sidebarRow {
+            let rows = items.filter { $0.sidebarRow && alignedRows(previous.frame,$0.frame) }
+            if !rows.isEmpty { peers = rows }
+        }
         func distance(_ target: Item) -> CGFloat {
             hypot(target.center.x - previous.center.x,target.center.y - previous.center.y)
         }
@@ -86,6 +123,8 @@ final class GlobalNavigation {
         var anchor = current ?? emptyAnchor
         if changed {
             stopMovement()
+            route = Route()
+            queuedDirection = nil
             pendingClick = nil
             if next.layer == nil && old?.layer == nil { history.removeAll() }
             if let index = history.lastIndex(where:{ $0.0 == (next.layer ?? next.window) }) {
@@ -112,14 +151,16 @@ final class GlobalNavigation {
             current = next.items.first { $0.frame.contains(point) && !$0.hoverOnly } ??
                 next.items.last { $0.role == "AXTextArea" } ?? next.items.first { !$0.hoverOnly }
         }
+        if current?.node != anchor?.node { route = Route() }
         // Keep the region even across several pages containing only plain text.
         emptyAnchor = current == nil && !changed ? anchor : nil
-        let scrolled = scrollKey
-        scrollKey = nil
-        if let key = scrolled, !changed, let item = current, let target = neighbor(item,key),
-           target.region == item.region {
-            select(target)
-            return
+        awaitingScroll = false
+        if let key = queuedDirection {
+            queuedDirection = nil
+            if let item = current, let target = neighbor(item,key) {
+                move(from:item,to:target,key:key)
+                return
+            }
         }
         if old == nil && current == nil { tip(LocalizationStore.currentText("echo.navigation.target")) }
         display()
@@ -127,19 +168,100 @@ final class GlobalNavigation {
 
     private func neighbor(_ origin: Item, _ key: RemoteButton) -> Item? {
         guard let snapshot else { return nil }
-        return Self.destination(snapshot.items, from:origin, direction:key)
+        // After scrolling through a page of plain text the old AX node may
+        // no longer exist. Use it only as geometry, never as a click target.
+        if current == nil && emptyAnchor != nil {
+            return Self.destination(snapshot.items + [origin],from:origin,direction:key)
+        }
+        return route.previous(snapshot.items,from:origin,direction:key) ??
+            Self.destination(snapshot.items, from:origin, direction:key)
+    }
+
+    private static func alignedRows(_ a: CGRect, _ b: CGRect) -> Bool {
+        let overlap = min(a.maxX,b.maxX) - max(a.minX,b.minX)
+        return overlap >= min(a.width,b.width) * 0.7
+    }
+
+    // Treat the primary rows as one column, irrespective of nested AX lists.
+    // Nearby section actions remain reachable horizontally from the first row.
+    private static func sidebarTarget(_ all: [Item], _ origin: Item, _ key: RemoteButton) -> Item? {
+        let base = origin.frame
+        if !origin.sidebarRow {
+            guard !origin.sidebarFooter, !origin.windowControl, !origin.hoverOnly,
+                  key == .up || key == .down, origin.sidebarHeader || base.width <= 48 else { return nil }
+            let rows = all.filter {
+                $0.sidebarRow && $0.frame.minX <= base.midX && $0.frame.maxX >= base.midX
+            }
+            guard rows.contains(where: { $0.frame.minY >= base.maxY - 2 && $0.frame.minY <= base.maxY + 32 })
+                else { return nil }
+            if key == .up { return rows.filter { $0.frame.maxY <= base.minY + 2 }.max { $0.center.y < $1.center.y } }
+            return rows.filter { $0.frame.minY >= base.maxY - 2 }.min { $0.center.y < $1.center.y }
+        }
+        if key == .up || key == .down {
+            let sign: CGFloat = key == .up ? -1 : 1
+            return all.filter {
+                $0.sidebarRow && $0.node != origin.node && alignedRows(base,$0.frame) &&
+                sign * ($0.center.y - base.midY) >= (base.height + $0.frame.height)/2 - 2
+            }.min { abs($0.center.y-base.midY) < abs($1.center.y-base.midY) }
+        }
+        let above = all.filter {
+            !$0.sidebarRow && !$0.sidebarFooter && !$0.windowControl && !$0.hoverOnly &&
+            $0.frame.maxY <= base.minY + 2 && $0.frame.maxY >= base.minY - 32 &&
+            $0.center.x >= base.minX && $0.center.x <= base.maxX &&
+            (key == .left ? $0.sidebarHeader :
+                !$0.sidebarHeader && $0.frame.width <= 48 && $0.center.x > base.midX)
+        }
+        return above.max { $0.frame.maxY < $1.frame.maxY }
+
     }
 
     static func destination(_ all: [Item], from origin: Item, direction key: RemoteButton) -> Item? {
-        // Cross a vertical boundary only when scrolling in that direction is exhausted.
+        // Sections of one visible sidebar share a column. Other panes require a scroll boundary.
         // Window controls should never win a distant diagonal fallback.
         let vertical = key == .up || key == .down
         let atEdge = key == .up ? origin.atTop : origin.atBottom
+        if let target = sidebarTarget(all,origin,key) { return target }
         let items = all.filter { item in
             if item.node == origin.node { return true }
             if vertical && item.windowControl &&
                 abs(item.center.x - origin.center.x) > max(item.frame.width,origin.frame.width) / 2 { return false }
-            if !vertical || origin.region == nil || origin.region == item.region { return true }
+            // The wide list row overlaps multiple footer buttons. A smaller
+            // button's horizontal center offset must not turn Down into Left.
+            let enteringFooter = (origin.sidebarRow || origin.sidebarHeader) && item.sidebarFooter
+            let leavingFooter = origin.sidebarFooter && item.sidebarRow
+            if enteringFooter || leavingFooter {
+                let row = enteringFooter ? origin : item
+                let button = enteringFooter ? item : origin
+                guard button.center.x >= row.frame.minX, button.center.x <= row.frame.maxX else { return false }
+                if enteringFooter {
+                    return key == .down && !all.contains { other in
+                        other.sidebarFooter && other.frame.minX < button.frame.minX &&
+                        other.center.x >= row.frame.minX && abs(other.center.y - button.center.y) < 12
+                    }
+                }
+                return key == .up
+            }
+            if !vertical {
+                // Do not count a control inside the source column as a left/right exit.
+                let a = origin.frame, b = item.frame
+                if b.minY >= a.maxY - 2 || a.minY >= b.maxY - 2 {
+                    return b.minX >= a.maxX - 2 || a.minX >= b.maxX - 2
+                }
+                return true
+            }
+            if origin.region == nil || origin.region == item.region { return true }
+            // A header can enter a list without interrupting direct row-to-row travel.
+            if (origin.sidebarRow || origin.sidebarHeader) && item.sidebarRow {
+                return alignedRows(origin.frame,item.frame)
+            }
+            // Distinct stacked viewports can both be visible even if their
+            // accessibility providers expose no usable scroll position.
+            if !item.windowControl, !origin.sidebarRow, !item.sidebarRow,
+               let a = origin.regionFrame, let b = item.regionFrame,
+               alignedRows(a,b), alignedRows(origin.frame,item.frame) {
+                let gap = key == .up ? a.minY - b.maxY : b.minY - a.maxY
+                if (-2...32).contains(gap) { return true }
+            }
             return atEdge && abs(item.center.x - origin.center.x) <= max(item.frame.width,origin.frame.width) / 2
         }
         guard let index = items.firstIndex(where: { $0.node == origin.node }) else { return nil }
@@ -165,21 +287,34 @@ final class GlobalNavigation {
         let fallback = items[n]
         // Avoid jumping across the entire title bar for a nearly horizontal
         // neighbor when the user pressed Up or Down.
+        if !vertical && abs(fallback.center.y - origin.center.y) >
+            max(base.height / 2, abs(fallback.center.x - origin.center.x) * 1.4) { return nil }
         if vertical && abs(fallback.center.x - origin.center.x) >
             max(base.width / 2, abs(fallback.center.y - origin.center.y) * 1.4) { return nil }
         return fallback
     }
 
+    static func scrollSign(_ key: RemoteButton) -> Int32? {
+        switch key {
+        case .volumeUp: return 1
+        case .volumeDown: return -1
+        default: return nil
+        }
+    }
+
     func claims(_ source: String, _ key: RemoteButton) -> Bool {
         held.contains(source + "/" + key.rawValue) ||
-            (owner == source && (Self.directions.contains(key) || key == .ok || key == .back))
+            (owner == source && (Self.directions.contains(key) || Self.scrollSign(key) != nil || key == .ok || key == .back))
     }
     func handle(_ source: String, _ key: RemoteButton, _ phase: RemoteButtonPhase) -> Bool {
         let id = source + "/" + key.rawValue
         if phase == .release {
             guard held.remove(id) != nil else { return false }
             if owner == source {
-                if down == key { stopMovement() }
+                if down == key {
+                    if scrollTimer != nil { scrollRelease = now; down = nil }
+                    else { stopMovement() }
+                }
                 if key == .ok {
                     longPress?.cancel()
                     longPress = nil
@@ -191,12 +326,13 @@ final class GlobalNavigation {
         }
         guard owner == source else { return false }
         guard claims(source,key) else {
-            if key != .volumeDown && key != .volumeUp && key != .mute { close() }
+            if key != .mute { close() }
             return false
         }
         guard held.insert(id).inserted else { return true }
         guard active else { close(); return true }
         stopMovement()
+        queuedDirection = nil
         switch key {
         case .back:
             cancelConfirmation()
@@ -209,6 +345,7 @@ final class GlobalNavigation {
                 self.startedPointer = true
                 if !self.pointer {
                     self.clearHover(restore:false)
+                    self.route = Route()
                     self.pointer = true
                     self.hide()
                     if let point = self.current?.center { _ = KeyboardInjector.postMouseMoved(to:point) }
@@ -220,7 +357,9 @@ final class GlobalNavigation {
         default:
             cancelConfirmation()
             down = key
-            if pointer, let direction = MouseMoveDirection(rawValue:key.rawValue) {
+            if let sign = Self.scrollSign(key) {
+                scroll(sign)
+            } else if pointer, let direction = MouseMoveDirection(rawValue:key.rawValue) {
                 motion.begin(button:key,direction:direction,distance:24)
             } else {
                 step(key)
@@ -247,6 +386,7 @@ final class GlobalNavigation {
         startedPointer = true
     }
     private func stopMovement() {
+        if scrollTimer != nil { finishScroll() }
         repeatTimer?.invalidate()
         repeatTimer = nil
         if pointer && down != nil { motion.stopAll(reason:"navigation") }
@@ -263,7 +403,7 @@ final class GlobalNavigation {
         }
     }
     private func confirm() {
-        guard active, !busy, let ax else { return }
+        guard active, !busy, !awaitingScroll, let ax else { return }
         if pointer {
             _ = KeyboardInjector.postLeftClick()
         } else {
@@ -274,6 +414,7 @@ final class GlobalNavigation {
                 return
             }
         }
+        route = Route()
         rescan(after:0.13)
     }
 
@@ -282,34 +423,96 @@ final class GlobalNavigation {
         guard snapshot?.layer != nil || !history.isEmpty else { close(); return }
         guard !busy, let ax, let snapshot, ax.element(ax.app,"AXFocusedWindow") == snapshot.window else { return }
         for state in [true,false] { _ = KeyboardInjector.postKeyState(code:53,isDown:state,flags:[]) }
+        route = Route()
         rescan(after:0.13)
     }
 
     private func step(_ key: RemoteButton) {
         guard active else { close(); return }
-        guard !missingWindow, !busy, scrollKey == nil, let item = current ?? emptyAnchor, let ax else { return }
-        if let target = neighbor(item,key) {
-            select(target)
-            return
+        guard !missingWindow else { return }
+        if awaitingScroll { queuedDirection = key; return }
+        guard !busy else { return }
+        if let item = current ?? emptyAnchor, let target = neighbor(item,key) {
+            move(from:item,to:target,key:key)
         }
-        guard key == .up || key == .down, let region = item.region ?? snapshot?.layer,
-              let snapshot, ax.element(ax.app,"AXFocusedWindow") == snapshot.window,
-              let frame = ax.frame(region) else { return }
-        var point = item.center
-        if ax.codex, snapshot.layer == nil,
-           let editor = snapshot.items.last(where:{ $0.role == "AXTextArea" && $0.region == region }),
-           let body = ScrollRegionInjector.conversationPoint(window:snapshot.bounds,editor:editor.frame,
-                                                             learned:nil,chatApp:true) {
+    }
+
+    private func move(from item: Item, to target: Item, key: RemoteButton) {
+        let saved = route
+        route.move(from:item,to:target,direction:key)
+        select(target)
+        if current?.node != target.node { route = saved }
+    }
+
+    // Distance is time-based, so late frames do not trigger a page-sized jump.
+    static func scrollSpeed(elapsed: Double, released: Double?) -> Double {
+        let ramp = min(1, elapsed / 0.08)
+        let speed = (660 + 360 * min(1, elapsed / 0.7)) * ramp
+        guard let released else { return speed }
+        let fade = max(0, elapsed - max(0.13, released)) / 0.10
+        return speed * max(0, 1 - fade)
+    }
+
+    private func finishScroll() {
+        scrollTimer?.invalidate()
+        scrollTimer = nil
+        scrollRelease = nil
+        if owner != nil { rescan(after:0.045) }
+    }
+
+    private func scroll(_ sign: Int32) {
+        guard !missingWindow, !busy || awaitingScroll else { return }
+        guard let ax, let snapshot, ax.element(ax.app,"AXFocusedWindow") == snapshot.window else { return }
+        let item = current ?? emptyAnchor
+        let root = snapshot.layer ?? snapshot.window
+        let region = pointer ? root : item?.region ?? root
+        guard let frame = ax.frame(region) else { return }
+        var point = item?.center ?? CGPoint(x:frame.midX, y:frame.midY)
+        if pointer {
+            guard let location = CGEvent(source:nil)?.location else { return }
+            point = location
+        } else if ax.codex, snapshot.layer == nil,
+                  let editor = snapshot.items.last(where:{ $0.role == "AXTextArea" && $0.region == region }),
+                  let body = ScrollRegionInjector.conversationPoint(window:snapshot.bounds,editor:editor.frame,
+                                                                   learned:nil,chatApp:true) {
             point = body
         }
-        guard frame.contains(point), ax.contains(region,point),
-              let event = CGEvent(scrollWheelEvent2Source:nil,units:.pixel,wheelCount:1,
-                                  wheel1:Int32(min(240,frame.height * 0.42)) * (key == .up ? 1 : -1),
-                                  wheel2:0,wheel3:0) else { return }
-        event.location = point
-        event.post(tap:.cghidEventTap)
-        scrollKey = key
-        rescan(after:0.09)
+        guard frame.contains(point), ax.contains(region,point) else { return }
+        // Keep a fixed hit point. Avoid rescanning and repainting the AX tree per tick.
+        generation &+= 1
+        reading = false
+        route = Route()
+        awaitingScroll = true
+        hide()
+        let start = now
+        var last = start, lastCheck = start, remainder = 0.0
+        let timer = Timer(timeInterval:1.0/60, repeats:true) { [weak self] timer in
+            guard let self, self.active else { timer.invalidate(); self?.close(); return }
+            let time = self.now
+            let speed = Self.scrollSpeed(elapsed:time-start, released:self.scrollRelease.map { $0-start })
+            guard speed > 0 else { self.finishScroll(); return }
+            if time - lastCheck >= 0.20 {
+                guard ax.element(ax.app,"AXFocusedWindow") == snapshot.window,
+                      ax.contains(root, point) else { self.finishScroll(); return }
+                lastCheck = time
+            }
+            remainder += speed * min(time-last, 1.0/30)
+            last = time
+            let pixels = Int32(remainder)
+            guard pixels > 0 else { return }
+            remainder -= Double(pixels)
+            guard let event = CGEvent(scrollWheelEvent2Source:nil,units:.pixel,wheelCount:1,
+                                      wheel1:pixels * sign,wheel2:0,wheel3:0) else {
+                self.finishScroll()
+                return
+            }
+            event.location = point
+            event.setIntegerValueField(.scrollWheelEventIsContinuous,value:1)
+            event.setIntegerValueField(.eventSourceUserData,value:KeyboardInjector.syntheticEventMarker)
+            event.post(tap:.cghidEventTap)
+        }
+        scrollTimer = timer
+        RunLoop.main.add(timer,forMode:.common)
     }
 
     private func isHovered(_ item: Item) -> Bool {
@@ -422,7 +625,9 @@ final class GlobalNavigation {
         pausedUntil = 0
         pointer = false
         history.removeAll()
-        scrollKey = nil
+        route = Route()
+        queuedDirection = nil
+        awaitingScroll = false
         current = nil
         emptyAnchor = nil
         snapshot = nil

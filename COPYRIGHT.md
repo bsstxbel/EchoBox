@@ -1,6 +1,6 @@
 # Copyright
 
-> 以下为上游 SayAll 的原始声明。回声盒以 [v2.1.2](https://github.com/HD838A/remote-mic-app/tree/v2.1.2) 为基础独立修改，修改日期为 2026-12-27。使用独立图标，未随附上游安装器、驱动、官方图标和发布流程。
+> 以下为上游 SayAll 的原始声明。回声盒以 [v2.1.2](https://github.com/HD838A/remote-mic-app/tree/v2.1.2) 为基础独立修改，选用 [v2.1.3](https://github.com/HD838A/remote-mic-app/tree/v2.1.3) 的部分语音改进，修改日期为 2026-12-29。使用独立图标，未随附上游安装器、驱动、官方图标和发布流程。
 
 [English](COPYRIGHT.en.md)
 

@@ -5896,13 +5896,20 @@ struct SettingsView: View {
                                             : ""),
                                 isSelected: selectedAction == action,
                                 systemImage: selectedAction == action ? "checkmark.circle.fill" : "circle",
-                                shortcutHint: action.mappingShortcutHint(using: localization)
+                                shortcutHint: action.mappingShortcutHint(using: localization),
+                                showsGuide: action == .globalNavigation
                             )
                         }
                         .buttonStyle(.plain)
                         .help(actionChoiceHelp(action))
                         .accessibilityLabel(Text(actionChoiceHelp(action)))
                         .disabled(isManagedPowerAction || unavailableApplication || unavailableExperiment)
+                        .overlay(alignment: .trailing) {
+                            if action == .globalNavigation {
+                                NavigationGuideButton(english: localization.locale.language.languageCode?.identifier == "en")
+                                    .padding(.trailing, 5)
+                            }
+                        }
                     }
                 }
             }
@@ -6032,12 +6039,13 @@ struct SettingsView: View {
         isSelected: Bool,
         systemImage: String,
         badge: String? = nil,
-        shortcutHint: String? = nil
+        shortcutHint: String? = nil,
+        showsGuide: Bool = false
     ) -> some View {
         HStack(spacing: 7) {
             Image(systemName: systemImage)
                 .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-            Text(title).lineLimit(1).truncationMode(.tail)
+            Text(title).lineLimit(1).allowsTightening(showsGuide).minimumScaleFactor(showsGuide ? 0.65 : 0.75).truncationMode(.tail)
             if let badge {
                 Text(badge)
                     .font(.system(size: 12, weight: .semibold))
@@ -6059,7 +6067,8 @@ struct SettingsView: View {
             }
         }
         .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
-        .padding(.horizontal, 10)
+        .padding(.leading, 10)
+        .padding(.trailing, showsGuide ? 30 : 10)
         .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
         .background(
             isSelected ? Color.accentColor.opacity(0.13) : Color.primary.opacity(0.045),
@@ -8534,8 +8543,32 @@ struct SettingsView: View {
         }
     }
 
+    @StateObject private var localUpdater = EchoBoxUpdater()
+
+    private var localUpdateRow: some View {
+        HStack(spacing: 14) {
+            SettingsRowHeader(systemName: "arrow.triangle.2.circlepath", title: {
+                Text("local.update.title").font(.system(size: 13, weight: .medium))
+            }, detail: {
+                Text(localization.text(localUpdater.message) + (localUpdater.package.map { " · Build " + String($0.build) } ?? ""))
+                    .font(.system(size: 12)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            })
+            Spacer(minLength: 4)
+            if localUpdater.busy { ProgressView().controlSize(.small) }
+            Button(localUpdater.package == nil ? LocalizedStringKey("local.update.check") : "local.update.install") {
+                localUpdater.perform()
+            }
+            .compatibilityButtonStyle(.standard)
+            .disabled(localUpdater.busy || (localUpdater.package != nil && model.isVoiceTriggerShortcutEditingBlocked))
+        }
+        .padding(.vertical, 10)
+    }
+
     private var localGeneral: some View {
         localGroup("settings.general.title") {
+            localUpdateRow
+            localRule
             localSwitch("power", "about.preferences.launch_at_login",
                         Binding(get: { loginItemService.isEnabled }, set: { loginItemService.setEnabled($0) }))
             loginNotice

@@ -1,6 +1,6 @@
 # Copyright
 
-> This notice describes upstream SayAll. EchoBox is an independent modification of [v2.1.2](https://github.com/HD838A/remote-mic-app/tree/v2.1.2), dated 2026-12-27. It uses its own icon and omits the installer, driver, official artwork and release workflows.
+> This notice describes upstream SayAll. EchoBox is an independent modification of [v2.1.2](https://github.com/HD838A/remote-mic-app/tree/v2.1.2), with selected voice input changes from [v2.1.3](https://github.com/HD838A/remote-mic-app/tree/v2.1.3), updated 2026-12-29. It uses its own icon and omits the installer, driver, official artwork and release workflows.
 
 [简体中文](COPYRIGHT.md)
 

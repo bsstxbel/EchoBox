@@ -2848,9 +2848,13 @@ enum KeyboardInjector {
 
     /// 在当前光标位置发送一次左键单击，不移动光标。
     static func postLeftClick() -> Bool {
+        guard let point = CGEvent(source:nil)?.location else { return false }
+        return postLeftClick(at:point)
+    }
+
+    static func postLeftClick(at point: CGPoint) -> Bool {
         guard isAccessibilityTrusted,
               let source = CGEventSource(stateID: .hidSystemState),
-              let point = CGEvent(source: nil)?.location,
               let down = CGEvent(
                   mouseEventSource: source,
                   mouseType: .leftMouseDown,

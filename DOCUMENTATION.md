@@ -10,10 +10,10 @@
 
 ## 获取对应源码
 
-下载[预览版源码 ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-source.zip) 并解压，或检出与预览版对应的标签。
+下载[预览版源码 ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-source.zip) 并解压，或检出与预览版对应的标签。
 
 ```sh
-git clone --branch v1.0.0-preview.2 --depth 1 https://github.com/bsstxbel/EchoBox.git
+git clone --branch v1.0.0-preview.3 --depth 1 https://github.com/bsstxbel/EchoBox.git
 cd EchoBox
 ```
 
@@ -41,7 +41,7 @@ SwiftPM 不需要拉取远程依赖。上述命令检查代码和测试用例。
 
 ```zsh
 scripts/package-rc003-app.sh
-scripts/install-rc003-app.sh "$PWD/builds/1.0.0-build49/回声盒-1.0.0.zip"
+scripts/install-rc003-app.sh "$PWD/builds/1.0.0-build56/回声盒-1.0.0.zip"
 ```
 
 公开预览版使用本地签名，未经 Apple 公证。自行构建的应用使用你自己的本机签名身份。若签名身份不匹配，先核实原证书和所选钥匙串。已有同名归档时脚本会停止，避免覆盖已验证的版本。修改代码后请递增打包脚本的 `build_number`，并使用命令输出的新归档路径。
@@ -58,8 +58,8 @@ scripts/install-rc003-app.sh "$PWD/builds/1.0.0-build49/回声盒-1.0.0.zip"
 python3 -m venv .venv
 .venv/bin/python -m pip install ds-store==1.3.4 mac-alias==2.2.4
 .venv/bin/python scripts/dmg/build.py \
-  "builds/1.0.0-build49/回声盒-1.0.0.zip" \
-  "builds/EchoBox-1.0.0-build49.dmg"
+  "builds/1.0.0-build56/回声盒-1.0.0.zip" \
+  "builds/EchoBox-1.0.0-build56.dmg"
 ```
 
 脚本检查 ZIP 中应用的固定签名，用 AppKit 绘制双分辨率背景，再创建和签名只读镜像。它会重新挂载镜像，核对应用内容和「应用程序」链接，并输出 SHA-256。已有同名目标时停止。该操作不安装应用，也不提交 Apple 公证。

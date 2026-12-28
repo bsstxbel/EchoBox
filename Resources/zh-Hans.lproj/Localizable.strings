@@ -893,6 +893,17 @@
 "local.sidebar.remote" = "遥控器";
 "local.sidebar.system" = "系统";
 "local.sidebar.voice" = "语音";
+"local.update.check" = "检查更新";
+"local.update.checking" = "正在检查并验证更新包…";
+"local.update.error" = "无法获取更新，请检查网络后重试。";
+"local.update.hint" = "检查正式版和预览版，需下载更新包进行验证。";
+"local.update.install" = "安装并重启";
+"local.update.install_error" = "安装失败，请确认应用位于“应用程序”且允许写入。";
+"local.update.invalid" = "更新包验证失败，已取消更新。";
+"local.update.latest" = "已是最新版本";
+"local.update.ready" = "发现新版本";
+"local.update.reopen" = "请退出并重新打开回声盒。";
+"local.update.title" = "软件更新";
 "local_features.active_profile" = "手动方案";
 "local_features.auto_switch" = "按前台 App 自动切换";
 "local_features.back" = "按键映射";
@@ -1229,7 +1240,7 @@
 "onboarding.voice_tool.guide.configure_other.detail" = "在语音输入工具的快捷键设置中，将“按住说话”或“长按模式”的快捷键设为 Fn";
 "onboarding.voice_tool.guide.configure_typeless" = "使用按一次说话";
 "onboarding.voice_tool.guide.configure_typeless.detail" = "Typeless 使用按一下语音键开始，再按一下结束";
-"onboarding.voice_tool.guide.configure_vokie" = "开启实时语音输入";
+"onboarding.voice_tool.guide.configure_vokie" = "将 Vokie 的“按住说话”设为 Fn";
 "onboarding.voice_tool.guide.continue_hint" = "请先查看并点击右侧的每一步";
 "onboarding.voice_tool.guide.detail" = "只显示当前工具需要的设置；回声盒 不会自动修改第三方工具";
 "onboarding.voice_tool.guide.image_missing" = "设置截图暂时无法显示，请重新打开回声盒";
@@ -1238,7 +1249,8 @@
 "onboarding.voice_tool.guide.open_other.detail" = "在语音输入工具中选择对应的虚拟麦克风。";
 "onboarding.voice_tool.guide.open_typeless" = "打开 Typeless";
 "onboarding.voice_tool.guide.open_typeless.detail" = "启动 Typeless，并保持它在后台运行";
-"onboarding.voice_tool.guide.open_vokie" = "需要打开 Vokie";
+"onboarding.voice_tool.guide.other_toggle" = "确认“按一次说话”快捷键为 Fn";
+"onboarding.voice_tool.guide.other_toggle.detail" = "已保留原来的点按设置。请确认语音输入工具中按一下 Fn 开始，再按一下结束";
 "onboarding.voice_tool.guide.release_system_fn" = "去除系统 Fn 占用";
 "onboarding.voice_tool.guide.release_wechat_feishu_fn" = "清空微信与飞书 App 的 Fn 快捷键";
 "onboarding.voice_tool.guide.screenshot.feishu_app" = "飞书 App";
@@ -1252,6 +1264,8 @@
 "onboarding.voice_tool.guide.select_microphone.detail" = "在语音工具中选择与回声盒 音频页相同的麦克风";
 "onboarding.voice_tool.guide.select_step" = "请点击上方步骤，查看对应设置说明";
 "onboarding.voice_tool.guide.title" = "按图完成语音工具设置";
+"onboarding.voice_tool.guide.vokie_microphone" = "在 Vokie 中选择与 回声盒 相同的麦克风";
+"onboarding.voice_tool.guide.vokie_toggle" = "保持 Vokie 的“按一次说话”为 Fn";
 "onboarding.voice_tool.guide.zoom" = "点击查看大图";
 "onboarding.voice_tool.input_source.current" = "当前输入法";
 "onboarding.voice_tool.input_source.unknown" = "未知";
@@ -1778,10 +1792,12 @@
 "voice_input.header.hold" = "「%@」按住说话即可";
 "voice_input.header.missing" = "请先安装「%@」";
 "voice_input.header.other" = "开口即文字：按住说，松开停，让表达快一步";
+"voice_input.header.toggle" = "「%@」已选“按一次说话”";
 "voice_input.header.typeless" = "Typeless 只支持点按触发";
 "voice_input.header.typeless_simulated" = "按住遥控器的语音键说话，回声盒会自动触发 Typeless 的开始和结束快捷键。";
 "voice_input.hold.detail" = "请按该工具自己的语音快捷键设置；回声盒 只负责收音";
 "voice_input.hold.title" = "工具自己的语音键";
+"voice_input.legacy.use_hold" = "切换为按住说话";
 "voice_input.mode.ask.subtitle" = "Fn + Space → Fn";
 "voice_input.mode.ask.subtitle_key" = "%@ + Space";
 "voice_input.mode.ask.tag" = "Typeless 预设";
@@ -1836,6 +1852,7 @@
 "voice_input.steps.qianwen_default_shortcut" = "千问输入法的默认语音快捷键是右 Option；选择它时回声盒 会自动切换";
 "voice_input.steps.speak_release" = "说一句话";
 "voice_input.steps.tap_remote" = "点一下语音键";
+"voice_input.steps.toggle_shortcut" = "在**「%@」**中将“按一次说话”设为 **Fn**";
 "voice_input.steps.typeless_ask_shortcut" = "在 Typeless 将“问任何问题”快捷键设为 Fn + Space";
 "voice_input.steps.typeless_ask_shortcut_key" = "Typeless「问任何问题」设为 **%@ + Space**";
 "voice_input.steps.typeless_enable_fn_tap" = "在 回声盒 选择 **%@**，并在这里选择 **Fn 语音输入**";
@@ -1874,6 +1891,7 @@
 "voice_input.test.field_label" = "语音输入测试输入框";
 "voice_input.test.placeholder" = "点按此处，用语音键试说一句话。";
 "voice_input.test.title" = "测试一下";
+"voice_input.test.toggle" = "在这里测试语音输入";
 "voice_input.title" = "语音输入";
 "voice_input.tool.activate.failed" = "未能打开 %@，请稍后重试";
 "voice_input.tool.activate.opened" = "已打开 %@";
@@ -1918,6 +1936,8 @@
 "voice_input.voice_key.fn_required.detail" = "当前模式依赖 Fn 点按；请先把语音键切到 Fn";
 "voice_input.voice_key.fn_required.title" = "当前工具需要 Fn";
 "voice_input.voice_key.title" = "语音触发键";
+"voice_input.vokie.hold" = "在 Vokie 中将“按住说话”设为上方语音键。";
+"voice_input.vokie.toggle" = "在 Vokie 中将“按一次说话”设为 Fn。";
 "voice_input.website" = "官网";
 "voice_silence_notice.text" = "已经 %d 秒没有声音。按一次语音键结束。";
 "voice_silence_notice.title" = "还在录音";

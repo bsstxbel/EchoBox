@@ -10,6 +10,10 @@ struct NavigationAX {
         let action: String
         var hoverOnly = false
         var windowControl = false
+        var sidebarRow = false
+        var sidebarHeader = false
+        var sidebarFooter = false
+        var regionFrame: CGRect?
         var atTop = false
         var atBottom = false
         var center: CGPoint { CGPoint(x: frame.midX, y: frame.midY) }
@@ -68,6 +72,12 @@ struct NavigationAX {
     static func needsHover(_ classes: [String]) -> Bool {
         classes.contains { $0.contains("--actions-opacity:0") && $0.contains("content-visibility:hidden") } ||
             (classes.contains("opacity-0") && classes.contains { $0.contains("hover") && $0.hasSuffix(":opacity-100") })
+    }
+
+    static func isChatThumbnail(role: String, classes: [String]) -> Bool {
+        ["AXPopUpButton","AXButton"].contains(role) && classes.contains("size-20") &&
+            classes.contains("cursor-interaction") && classes.contains("rounded-lg") &&
+            classes.contains("border-strong")
     }
 
     private func edges(_ region: AXUIElement) -> (Bool,Bool) {
@@ -205,12 +215,45 @@ struct NavigationAX {
                             hoverOnly:item.hoverOnly,windowControl:item.windowControl)
             }
         }
+        // Codex exposes adjacent sidebar sections as separate AXLists without
+        // scroll positions. Keep their true regions for scrolling and recovery.
+        if codex && top == nil {
+            // Pop-up rows such as More have the same styling as normal rows.
+            for i in filtered.indices where filtered[i].frame.width >= 80 &&
+                ["AXButton","AXPopUpButton","AXMenuButton"].contains(filtered[i].role) {
+                let classes = value(filtered[i].node,"AXDOMClassList") as? [String] ?? []
+                filtered[i].sidebarRow = classes.contains("sidebar-item")
+                filtered[i].sidebarHeader = classes.contains("group/section-toggle")
+            }
+            // The pinned account strip is outside the AXList. Identify its
+            // buttons by their shared narrow pane and position below the list.
+            if let last = filtered.filter({ $0.sidebarRow && $0.center.x < bounds.midX })
+                .max(by: { $0.frame.maxY < $1.frame.maxY }) {
+                for i in filtered.indices {
+                    let button = filtered[i]
+                    guard ["AXButton","AXPopUpButton"].contains(button.role),
+                          !button.sidebarRow, !button.sidebarHeader,
+                          button.frame.minY >= last.frame.maxY - 2,
+                          button.center.y >= bounds.maxY - 50,
+                          button.frame.minX >= last.frame.minX - 8,
+                          button.frame.maxX <= last.frame.maxX + 8,
+                          let region = button.region, let pane = frame(region),
+                          pane.width <= last.frame.width + 64,
+                          pane.maxY >= bounds.maxY - 8 else { continue }
+                    filtered[i].sidebarFooter = true
+                }
+            }
+        }
         if top == nil {
-            var limits = [AXUIElement:(Bool,Bool)]()
+            var limits = [AXUIElement:(Bool,Bool,CGRect?)]()
             for i in filtered.indices {
                 guard let region = filtered[i].region else { continue }
-                let edge = limits[region] ?? edges(region)
-                limits[region] = edge
+                if limits[region] == nil {
+                    let (top,bottom) = edges(region)
+                    limits[region] = (top,bottom,frame(region))
+                }
+                guard let edge = limits[region] else { continue }
+                filtered[i].regionFrame = edge.2
                 filtered[i].atTop = edge.0
                 filtered[i].atBottom = edge.1
             }
@@ -222,6 +265,14 @@ struct NavigationAX {
         guard element(app,"AXFocusedWindow") == window, let box = frame(item.node),
               box.contains(item.center), value(item.node,"AXEnabled") as? Bool != false,
               contains(item.node,item.center) else { return false }
+        // Chromium advertises AXPress on chat thumbnails but can reject it.
+        // Send a single click only after verifying the live foreground hit.
+        if codex, item.action == "AXPress",
+           Self.isChatThumbnail(role:item.role, classes:value(item.node,"AXDOMClassList") as? [String] ?? []) {
+            guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+                  contains(item.node,item.center) else { return false }
+            return KeyboardInjector.postLeftClick(at:item.center)
+        }
         switch item.action {
         case "focus": return AXUIElementSetAttributeValue(item.node,"AXFocused" as CFString,kCFBooleanTrue) == .success
         case "select": return AXUIElementSetAttributeValue(item.node,"AXSelected" as CFString,kCFBooleanTrue) == .success

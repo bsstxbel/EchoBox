@@ -10,10 +10,10 @@
 
 ## Get the matching source
 
-Unpack the [preview source ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-source.zip) or check out the matching tag.
+Unpack the [preview source ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-source.zip) or check out the matching tag.
 
 ```sh
-git clone --branch v1.0.0-preview.2 --depth 1 https://github.com/bsstxbel/EchoBox.git
+git clone --branch v1.0.0-preview.3 --depth 1 https://github.com/bsstxbel/EchoBox.git
 cd EchoBox
 ```
 
@@ -41,7 +41,7 @@ The packaging script expects a code-signing identity named `EchoBox RC003 Local 
 
 ```zsh
 scripts/package-rc003-app.sh
-scripts/install-rc003-app.sh "$PWD/builds/1.0.0-build49/回声盒-1.0.0.zip"
+scripts/install-rc003-app.sh "$PWD/builds/1.0.0-build56/回声盒-1.0.0.zip"
 ```
 
 The public preview is locally signed and has not been notarized by Apple. Your own build uses your local identity. If the identity check fails, verify the original certificate and the selected keychain. The script stops if the target archive already exists. For a new build, increment `build_number` in the packaging script and use the new archive path it prints.
@@ -58,8 +58,8 @@ This step is optional. The source includes the [DMG scripts](scripts/dmg). Use P
 python3 -m venv .venv
 .venv/bin/python -m pip install ds-store==1.3.4 mac-alias==2.2.4
 .venv/bin/python scripts/dmg/build.py \
-  "builds/1.0.0-build49/回声盒-1.0.0.zip" \
-  "builds/EchoBox-1.0.0-build49.dmg"
+  "builds/1.0.0-build56/回声盒-1.0.0.zip" \
+  "builds/EchoBox-1.0.0-build56.dmg"
 ```
 
 The script checks the pinned signature of the app, draws the two-resolution background with AppKit and signs a read-only image. It remounts the image, compares the app files, verifies the Applications link and prints the SHA-256 checksum. It stops if the output exists. It does not install the app or submit it for Apple notarization.
