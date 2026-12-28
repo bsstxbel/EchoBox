@@ -6,9 +6,9 @@
 
 用小米蓝牙遥控器 2 Pro 操作 Mac。轻按确定键回车，长按复制选中的文字。切到「预览」，上下键就能给文档翻页。
 
-**[下载 DMG · Apple 芯片 Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg)**　·　[应用 ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)　·　[对应源码](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt)
+**[下载 DMG · Apple 芯片 Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.dmg)**　·　[应用 ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.zip)　·　[对应源码](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/SHA256SUMS.txt)
 
-**1.0.0 预览版 1 · Build 46**　适用于 macOS 14 及以上，支持 RC003 和 RC003-MS。应用提供简体中文和英文界面。
+**1.0.0 预览版 2 · Build 49**　适用于 macOS 14 及以上，支持 RC003 和 RC003-MS。应用提供简体中文和英文界面。
 
 > 此预览版使用本地签名，未经 Apple 公证。macOS 可能阻止首次打开。请先核对下载来源和校验值，再按[图文教程](#安装与首次打开)操作。
 
@@ -20,7 +20,7 @@
 
 ### 1. 下载并核对文件
 
-从[本项目的发布页](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.1)下载 [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg) 或 [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)，两者包含相同的完整应用。升级前请在回声盒的「设置」中导出备份，再退出旧版。
+从[本项目的发布页](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.2)下载 [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.dmg) 或 [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.zip)，两者包含相同的完整应用。升级前请在回声盒的「设置」中导出备份，再退出旧版。
 
 <details>
 <summary>如何核对 SHA-256？</summary>
@@ -28,10 +28,10 @@
 若文件保存在「下载」文件夹，在「终端」中运行以下命令。下载 ZIP 时将文件名末尾的 `.dmg` 换成 `.zip`。
 
 ```sh
-shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.1-macos-arm64.dmg"
+shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.2-macos-arm64.dmg"
 ```
 
-将结果与 [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt) 中同名文件的 64 位校验值逐位比对。此版本 DMG 的校验值为 `4ff25952813224c8092926d9c37a771b20c4ccf95876001a9a77302f1c9c9f67`。**如果不一致，请勿打开。**
+将结果与 [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/SHA256SUMS.txt) 中同名文件的 64 位校验值逐位比对。此版本 DMG 的校验值为 `15e0970cda0abf50c7692fa20fff36d8d41c9f8a170c53c1e3278b7b2ee88750`。**如果不一致，请勿打开。**
 
 </details>
 
@@ -129,6 +129,6 @@ python3 tools/check_profiles.py examples/*.json
 
 ## 源码和许可
 
-[构建、测试与本机签名](DOCUMENTATION.md) · [版本说明](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.1) · [版权与来源](COPYRIGHT.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[构建、测试与本机签名](DOCUMENTATION.md) · [版本说明](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.2) · [版权与来源](COPYRIGHT.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
 本仓库包含当前预览版的全部应用源码、资源、测试与打包脚本。代码采用 [GPL-3.0-only](LICENSE.md) 许可。示例和校验工具可以独立使用。

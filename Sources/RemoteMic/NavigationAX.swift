@@ -8,6 +8,10 @@ struct NavigationAX {
         let role: String
         let region: AXUIElement?
         let action: String
+        var hoverOnly = false
+        var windowControl = false
+        var atTop = false
+        var atBottom = false
         var center: CGPoint { CGPoint(x: frame.midX, y: frame.midY) }
     }
     struct Snapshot {
@@ -54,14 +58,41 @@ struct NavigationAX {
         return false
     }
 
+    // AX routes same-process requests directly into AppKit/SwiftUI, including
+    // hit testing. Those calls must execute on the main thread.
+    static func scanQueue(for pid: pid_t, external: DispatchQueue) -> DispatchQueue {
+        pid == getpid() ? .main : external
+    }
+
+    // Codex retains invisible message actions in its AX tree, including AXPress.
+    static func needsHover(_ classes: [String]) -> Bool {
+        classes.contains { $0.contains("--actions-opacity:0") && $0.contains("content-visibility:hidden") } ||
+            (classes.contains("opacity-0") && classes.contains { $0.contains("hover") && $0.hasSuffix(":opacity-100") })
+    }
+
+    private func edges(_ region: AXUIElement) -> (Bool,Bool) {
+        guard value(region,"AXRole") as? String == "AXScrollArea",
+              let viewport = frame(region) else { return (false,false) }
+        if let bar = element(region,"AXVerticalScrollBar"),
+           let position = value(bar,"AXValue") as? Double, (0...1).contains(position) {
+            return (position <= 0.0001, position >= 0.9999)
+        }
+        // SwiftUI sidebars can expose all rows directly without a scrollbar.
+        // Be conservative with virtual lists and unknown viewport contents.
+        guard let children = value(region,"AXChildren") as? [AXUIElement],
+              !children.isEmpty, children.count <= 64 else { return (false,false) }
+        let frames = children.compactMap { frame($0) }
+        guard frames.count == children.count else { return (false,false) }
+        let extent = frames.reduce(CGRect.null) { $0.union($1) }
+        return (extent.minY >= viewport.minY - 1, extent.maxY <= viewport.maxY + 1)
+    }
+
     // Read properties in a single IPC per node. Never read message text or field values.
     func scan() -> Snapshot? {
         guard let win = element(app,"AXFocusedWindow"), let bounds = frame(win) else { return nil }
-        let keys = ["AXRole","AXSubrole","AXPosition","AXSize","AXEnabled","AXChildren","AXVisibleChildren","AXModal"] as CFArray
+        let keys = ["AXRole","AXSubrole","AXPosition","AXSize","AXEnabled","AXChildren","AXVisibleChildren","AXModal","AXHidden"] as CFArray
         let deadline = ProcessInfo.processInfo.systemUptime + 1.25
         var count = 0, items = [Item](), top: AXUIElement?
-        var webDepth: Int?
-        var regions = [AXUIElement]()
         let layers = ["AXMenu","AXSheet","AXPopover","AXDialog","AXDrawer"]
         let roots = [element(app,"AXFocusedUIElement"),element(app,"AXShownMenuUIElement")]
         var start = win
@@ -76,13 +107,27 @@ struct NavigationAX {
                 cursor = element(node,"AXParent")
             }
         }
-        func visit(_ node: AXUIElement, _ clip: CGRect, _ depth: Int, _ parentLayer: AXUIElement?) {
-            guard depth < 65, count < 3200, ProcessInfo.processInfo.systemUptime < deadline else { return }
+        // Carry the closest scroll region with each branch. The release build
+        // crashed reading a recursively captured regions.last during AX traversal.
+        struct Branch {
+            let node: AXUIElement
+            let clip: CGRect
+            let depth: Int
+            let layer: AXUIElement?
+            let region: AXUIElement?
+            let webDepth: Int?
+        }
+        var pending = [Branch(node:start, clip:bounds, depth:0, layer:nil, region:nil, webDepth:nil)]
+        while count < 3200, ProcessInfo.processInfo.systemUptime < deadline, let branch = pending.popLast() {
+            let node = branch.node, depth = branch.depth, parentLayer = branch.layer
+            var webDepth = branch.webDepth
+            // Only Codex portal siblings can supersede an already discovered layer.
+            guard top == parentLayer || webDepth.map({ depth == $0 + 2 }) == true else { continue }
             count += 1
             var raw: CFArray?
             guard AXUIElementCopyMultipleAttributeValues(node,keys,[],&raw) == .success,
-                  let a = raw as? [AnyObject], a.count == 8, let role = a[0] as? String else { return }
-            if ["AXStaticText","AXScrollBar","AXSplitter","AXMenuBar"].contains(role) { return }
+                  let a = raw as? [AnyObject], a.count == 9, a[8] as? Bool != true, let role = a[0] as? String else { continue }
+            if ["AXStaticText","AXScrollBar","AXSplitter","AXMenuBar"].contains(role) { continue }
             let sub = a[1] as? String ?? ""
             let box = rect(a[2],a[3])
             if role == "AXWebArea" && codex { webDepth = depth }
@@ -91,7 +136,7 @@ struct NavigationAX {
                 box.map { $0.width >= 60 && $0.height >= 40 && ($0.width < bounds.width - 10 || $0.height < bounds.height - 10) } == true
             let overlay = portal || layers.contains(role) || ["AXDialog","AXSystemDialog","AXPopover","AXApplicationAlertDialog"].contains(sub) || (a[7] as? Bool == true && role != "AXWindow")
             var layer = parentLayer
-            var visible = clip
+            var visible = branch.clip
             if overlay, let box {
                 top = node
                 layer = node
@@ -102,12 +147,12 @@ struct NavigationAX {
                 $0.height > bounds.height * 0.85 && $0.width > 150 && $0.width < bounds.width * 0.95
             } == true && !overlay && layer == nil
             let scroll = pane || ["AXScrollArea","AXList","AXOutline","AXTable","AXWebArea"].contains(role)
+            var region = branch.region
             if scroll, let box {
                 visible = visible.intersection(box)
-                if visible.isEmpty { return }
-                regions.append(node)
+                if visible.isEmpty { continue }
+                region = node
             }
-            defer { if scroll && box != nil { regions.removeLast() } }
             if let box, box.intersects(visible), a[4] as? Bool != false,
                top == layer, role != "AXWindow", !scroll, !overlay {
                 let f = box.intersection(visible)
@@ -122,17 +167,23 @@ struct NavigationAX {
                 else if ["AXPopUpButton","AXMenuButton"].contains(role) && actions.contains("AXShowMenu") { action = "AXShowMenu" }
                 else { action = nil }
                 if let action, f.width >= 4, f.height >= 4 {
-                    items.append(Item(node:node,frame:f,role:role,region:layer ?? regions.last,action:action))
-                    if !["AXRow","AXCell","AXGroup"].contains(role) { return }
+                    var item = Item(node:node,frame:f,role:role,region:layer ?? region,action:action)
+                    item.windowControl = ["AXCloseButton","AXMinimizeButton","AXZoomButton","AXFullScreenButton"].contains(sub)
+                    if codex && layer == nil && f.width <= 64 && f.height <= 48 {
+                        item.hoverOnly = Self.needsHover(value(node,"AXDOMClassList") as? [String] ?? [])
+                    }
+                    items.append(item)
+                    if !["AXRow","AXCell","AXGroup"].contains(role) { continue }
                 }
             }
+            guard depth < 64 else { continue }
             let children = (a[6] as? [AXUIElement]).flatMap { $0.isEmpty ? nil : $0 } ?? a[5] as? [AXUIElement] ?? []
-            for child in children {
-                visit(child,visible,depth+1,layer)
-                if top != layer && !(codex && depth == (webDepth ?? -3) + 1) { break }
+            // Reverse the push order to preserve the AX traversal and focus order.
+            for child in children.prefix(3200 - count - pending.count).reversed() {
+                pending.append(Branch(node:child, clip:visible, depth:depth + 1, layer:layer,
+                                      region:region, webDepth:webDepth))
             }
         }
-        visit(start,bounds,0,nil)
         var unique = Set<String>()
         var filtered = items.filter {
             ProcessInfo.processInfo.systemUptime < deadline && contains($0.node,$0.center) &&
@@ -150,7 +201,18 @@ struct NavigationAX {
         }), let region = editor.region, let column = frame(region), column.width < bounds.width * 0.96 {
             filtered = filtered.map { item in
                 guard column.contains(item.center) else { return item }
-                return Item(node:item.node,frame:item.frame,role:item.role,region:region,action:item.action)
+                return Item(node:item.node,frame:item.frame,role:item.role,region:region,action:item.action,
+                            hoverOnly:item.hoverOnly,windowControl:item.windowControl)
+            }
+        }
+        if top == nil {
+            var limits = [AXUIElement:(Bool,Bool)]()
+            for i in filtered.indices {
+                guard let region = filtered[i].region else { continue }
+                let edge = limits[region] ?? edges(region)
+                limits[region] = edge
+                filtered[i].atTop = edge.0
+                filtered[i].atBottom = edge.1
             }
         }
         return Snapshot(window:win,bounds:bounds,layer:top,items:filtered)

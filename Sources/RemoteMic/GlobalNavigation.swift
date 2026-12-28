@@ -1,6 +1,6 @@
 import AppKit
 
-/// A single remote owns the session. Only the AX snapshot walk runs off the main queue.
+/// A single remote owns the session. Only external AX scans leave the main queue.
 final class GlobalNavigation {
     typealias Item = NavigationAX.Item
     static let directions: [RemoteButton] = [.up,.down,.left,.right]
@@ -26,6 +26,9 @@ final class GlobalNavigation {
     private var scrollKey: RemoteButton?
     private var emptyAnchor: Item?
     private var panels = [NSPanel]()
+    private var hoverOrigin: CGPoint?
+    private var hoverPoint: CGPoint?
+    private var hoveredNode: AXUIElement?
     private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
     private var busy: Bool { now < pausedUntil }
     private func tip(_ message: String) {
@@ -52,7 +55,7 @@ final class GlobalNavigation {
         guard !reading, !busy else { return }
         reading = true
         let token = generation
-        reader.async { [weak self] in
+        NavigationAX.scanQueue(for: ax.pid, external: reader).async { [weak self] in
             let result = ax.scan()
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.generation == token else { return }
@@ -99,20 +102,25 @@ final class GlobalNavigation {
         }
         snapshot = next
         if let anchor {
-            current = Self.nearest(next.items,to:anchor) ?? (changed ? next.items.first : nil)
+            let choices = next.items.filter { !$0.hoverOnly || ($0.node == anchor.node && isHovered($0)) }
+            current = Self.nearest(choices,to:anchor) ?? (changed ? choices.first : nil)
+            if current == nil && anchor.hoverOnly { current = choices.first }
         } else if next.layer != nil {
             current = next.items.first
         } else {
             let point = CGEvent(source:nil)?.location ?? .zero
-            current = next.items.first { $0.frame.contains(point) } ??
-                next.items.last { $0.role == "AXTextArea" } ?? next.items.first
+            current = next.items.first { $0.frame.contains(point) && !$0.hoverOnly } ??
+                next.items.last { $0.role == "AXTextArea" } ?? next.items.first { !$0.hoverOnly }
         }
         // Keep the region even across several pages containing only plain text.
         emptyAnchor = current == nil && !changed ? anchor : nil
-        if let key = scrollKey, !changed, let item = current, let target = neighbor(item,key) {
-            current = target
-        }
+        let scrolled = scrollKey
         scrollKey = nil
+        if let key = scrolled, !changed, let item = current, let target = neighbor(item,key),
+           target.region == item.region {
+            select(target)
+            return
+        }
         if old == nil && current == nil { tip(LocalizationStore.currentText("echo.navigation.target")) }
         display()
     }
@@ -123,13 +131,43 @@ final class GlobalNavigation {
     }
 
     static func destination(_ all: [Item], from origin: Item, direction key: RemoteButton) -> Item? {
-        // Keep vertical movement inside the scroll pane, even if the window's close
-        // button is the next geometrical neighbor. Left/right can leave the pane.
+        // Cross a vertical boundary only when scrolling in that direction is exhausted.
+        // Window controls should never win a distant diagonal fallback.
         let vertical = key == .up || key == .down
-        let items = vertical && origin.region != nil ? all.filter { $0.region == origin.region } : all
+        let atEdge = key == .up ? origin.atTop : origin.atBottom
+        let items = all.filter { item in
+            if item.node == origin.node { return true }
+            if vertical && item.windowControl &&
+                abs(item.center.x - origin.center.x) > max(item.frame.width,origin.frame.width) / 2 { return false }
+            if !vertical || origin.region == nil || origin.region == item.region { return true }
+            return atEdge && abs(item.center.x - origin.center.x) <= max(item.frame.width,origin.frame.width) / 2
+        }
         guard let index = items.firstIndex(where: { $0.node == origin.node }) else { return nil }
+        // Prefer the next control along the same row/column. A wide editor
+        // above a toolbar can have a closer center than the adjacent button.
+        let forward: CGFloat = key == .up || key == .left ? -1 : 1
+        let base = origin.frame
+        var best: (item: Item, gap: CGFloat, offset: CGFloat)?
+        for (i,item) in items.enumerated() where i != index {
+            let f = item.frame
+            let advance = forward * (vertical ? f.midY - base.midY : f.midX - base.midX)
+            let gap = advance - (vertical ? f.height + base.height : f.width + base.width) / 2
+            guard advance > 0, gap >= -2 else { continue }
+            let offset = abs(vertical ? f.midX - base.midX : f.midY - base.midY)
+            let span = vertical ? max(f.width,base.width) : max(f.height,base.height)
+            guard offset <= span / 2 else { continue }
+            if let best, gap > best.gap || (gap == best.gap && offset >= best.offset) { continue }
+            best = (item,gap,offset)
+        }
+        if let best { return best.item }
         let n = MissionControlNavigator.neighbor(in:items.map { $0.frame },from:index,direction:key)
-        return n == index ? nil : items[n]
+        guard n != index else { return nil }
+        let fallback = items[n]
+        // Avoid jumping across the entire title bar for a nearly horizontal
+        // neighbor when the user pressed Up or Down.
+        if vertical && abs(fallback.center.x - origin.center.x) >
+            max(base.width / 2, abs(fallback.center.y - origin.center.y) * 1.4) { return nil }
+        return fallback
     }
 
     func claims(_ source: String, _ key: RemoteButton) -> Bool {
@@ -170,6 +208,7 @@ final class GlobalNavigation {
                 guard let self, self.active, self.held.contains(id) else { return }
                 self.startedPointer = true
                 if !self.pointer {
+                    self.clearHover(restore:false)
                     self.pointer = true
                     self.hide()
                     if let point = self.current?.center { _ = KeyboardInjector.postMouseMoved(to:point) }
@@ -229,6 +268,7 @@ final class GlobalNavigation {
             _ = KeyboardInjector.postLeftClick()
         } else {
             guard !missingWindow, let item = current, item.node == pendingClick, let snapshot,
+                  !item.hoverOnly || isHovered(item),
                   ax.activate(item,window:snapshot.window) else {
                 refresh()
                 return
@@ -249,8 +289,7 @@ final class GlobalNavigation {
         guard active else { close(); return }
         guard !missingWindow, !busy, scrollKey == nil, let item = current ?? emptyAnchor, let ax else { return }
         if let target = neighbor(item,key) {
-            current = target
-            display()
+            select(target)
             return
         }
         guard key == .up || key == .down, let region = item.region ?? snapshot?.layer,
@@ -273,13 +312,61 @@ final class GlobalNavigation {
         rescan(after:0.09)
     }
 
+    private func isHovered(_ item: Item) -> Bool {
+        guard let point = CGEvent(source:nil)?.location else { return false }
+        return item.frame.contains(point)
+    }
+
+    private func clearHover(restore: Bool) {
+        defer { hoverOrigin = nil; hoverPoint = nil; hoveredNode = nil }
+        guard restore, active, let last = hoverPoint, let start = hoverOrigin,
+              let point = CGEvent(source:nil)?.location,
+              hypot(point.x-last.x,point.y-last.y) < 2 else { return }
+        _ = KeyboardInjector.postMouseMoved(to:start)
+    }
+
+    // A direction press may reveal a message action. Passive previews never
+    // move the cursor, and moving the cursor by hand cancels restoration.
+    private func select(_ target: Item) {
+        guard target.hoverOnly else {
+            clearHover(restore:true)
+            current = target
+            display()
+            return
+        }
+        guard let ax, let snapshot, active,
+              ax.element(ax.app,"AXFocusedWindow") == snapshot.window,
+              ax.frame(target.node)?.contains(target.center) == true,
+              let start = CGEvent(source:nil)?.location,
+              KeyboardInjector.postMouseMoved(to:target.center) else { refresh(); return }
+        if let previous = hoverPoint, hypot(previous.x-start.x,previous.y-start.y) >= 2 {
+            hoverOrigin = start
+        }
+        if hoverOrigin == nil { hoverOrigin = start }
+        hoverPoint = target.center
+        hoveredNode = target.node
+        current = target
+        hide()
+        let token = generation
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.12) { [weak self] in
+            guard let self, self.generation == token, self.active,
+                  self.current?.node == target.node, self.hoveredNode == target.node else { return }
+            if self.isHovered(target) { self.display() } else { self.refresh() }
+        }
+    }
+
     private func hide() { panels.forEach { $0.orderOut(nil) } }
 
     private func display() {
         guard let item = current, !pointer else { hide(); return }
+        if !item.hoverOnly && hoveredNode != nil { clearHover(restore:true) }
+        if item.hoverOnly && !isHovered(item) { hide(); return }
         var frames = [item.frame]
         for key in Self.directions {
-            if let rect = neighbor(item,key)?.frame, !frames.contains(rect) { frames.append(rect) }
+            guard let peer = neighbor(item,key), !frames.contains(peer.frame) else { continue }
+            if peer.hoverOnly && !(item.hoverOnly && abs(item.center.y-peer.center.y) <= 2 &&
+                                   abs(item.center.x-peer.center.x) <= 40) { continue }
+            frames.append(peer.frame)
         }
         while panels.count < frames.count {
             let panel = NSPanel(contentRect:.zero,styleMask:[.nonactivatingPanel,.borderless],backing:.buffered,defer:false)
@@ -323,6 +410,7 @@ final class GlobalNavigation {
     func close() {
         guard owner != nil else { return }
         generation &+= 1
+        clearHover(restore:true)
         owner = nil
         cancelConfirmation()
         stopMovement()

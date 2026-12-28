@@ -1043,6 +1043,7 @@ struct SettingsView: View {
                 remoteNavigation
                     .frame(width: 76)
                     .clipped()
+                    .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
             } else {
                 sidebar.frame(width: sidebarWidth)
             }
@@ -1287,7 +1288,6 @@ struct SettingsView: View {
                 sidebarButton(.statistics).padding(.vertical, 7)
             }
         }
-        .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
     }
 
     private var sidebar: some View {

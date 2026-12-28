@@ -6,9 +6,9 @@
 
 Use a Xiaomi Bluetooth Remote 2 Pro to control your Mac. Tap OK to send Return or hold it to copy a selection. Switch to Preview and use the up and down buttons to page through a document.
 
-**[Download DMG for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg)**　·　[App ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip)　·　[Source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt)
+**[Download DMG for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.dmg)**　·　[App ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.zip)　·　[Source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/SHA256SUMS.txt)
 
-**1.0.0 Preview 1 · Build 46**　macOS 14 or later · RC003 and RC003-MS · English and Simplified Chinese
+**1.0.0 Preview 2 · Build 49**　macOS 14 or later · RC003 and RC003-MS · English and Simplified Chinese
 
 > This preview is locally signed and has not been notarized by Apple. macOS may block the first launch. Check the download source and checksum before following the [illustrated guide](#install-and-first-launch).
 
@@ -20,7 +20,7 @@ The OK button above matches the [Confirm & Copy profile](examples/quick-copy.jso
 
 ### 1. Download and verify
 
-Choose the [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.dmg) or [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/EchoBox-1.0.0-preview.1-macos-arm64.zip) from the [project release page](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.1). Both contain the same complete app. If you are upgrading, export a backup in EchoBox **Settings** and quit the previous version first.
+Choose the [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.dmg) or [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/EchoBox-1.0.0-preview.2-macos-arm64.zip) from the [project release page](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.2). Both contain the same complete app. If you are upgrading, export a backup in EchoBox **Settings** and quit the previous version first.
 
 <details>
 <summary>How do I verify the SHA-256 checksum?</summary>
@@ -28,10 +28,10 @@ Choose the [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-pr
 If you saved the file in Downloads, run this command in Terminal. For the app ZIP, change the filename extension from `.dmg` to `.zip`.
 
 ```sh
-shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.1-macos-arm64.dmg"
+shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.2-macos-arm64.dmg"
 ```
 
-Compare all 64 characters with the entry for the same filename in [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.1/SHA256SUMS.txt). The DMG for this release has SHA-256 `4ff25952813224c8092926d9c37a771b20c4ccf95876001a9a77302f1c9c9f67`. **Stop if the values differ.**
+Compare all 64 characters with the entry for the same filename in [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.2/SHA256SUMS.txt). The DMG for this release has SHA-256 `15e0970cda0abf50c7692fa20fff36d8d41c9f8a170c53c1e3278b7b2ee88750`. **Stop if the values differ.**
 
 </details>
 
@@ -129,6 +129,6 @@ The app screenshots use demo data. The installation image shows the real Finder 
 
 ## Source and license
 
-[Build, test and sign locally](DOCUMENTATION.en.md) · [Release notes](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.1) · [Copyright and attribution](COPYRIGHT.en.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Build, test and sign locally](DOCUMENTATION.en.md) · [Release notes](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.2) · [Copyright and attribution](COPYRIGHT.en.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 This repository includes the complete app source, resources, tests and packaging scripts for the preview. Code is licensed under [GPL-3.0-only](LICENSE.md). The examples and checker work independently.
