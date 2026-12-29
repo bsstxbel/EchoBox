@@ -1,10 +1,10 @@
-<img src="Screenshots/echobox/app-icon.png" alt="" align="right" width="88">
-
-# EchoBox · 回声盒
+# <img src="Screenshots/echobox/app-icon.png" alt="" width="44" height="44" align="middle"> EchoBox · 回声盒
 
 [简体中文](README.md) · [Install and first launch](#install-and-first-launch) · [Quick start](#quick-start) · [Codex controls](#codex-controls) · [Build from source](DOCUMENTATION.en.md)
 
-**Use your Xiaomi Bluetooth Remote 2 Pro to talk to coding agents on your Mac.** Hold the voice button to dictate a task, check the text and press OK to send. Read the reply, switch conversations and follow up from the same remote.
+**Voice control for AI agents on macOS**
+
+EchoBox connects the Xiaomi Bluetooth Remote 2 Pro to your Mac. Use the remote to dictate instructions, switch conversations and review responses in Codex.
 
 **[Download DMG for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)**　·　[App ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.zip)　·　[Source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)
 
@@ -12,23 +12,15 @@
 
 > This preview is locally signed and has not been notarized by Apple. macOS may block the first launch. Check the download source and checksum before following the [illustrated guide](#install-and-first-launch).
 
-## A conversation with Codex
+## Voice input and task submission
 
-You’re testing a site in Safari and the sign-in button does nothing. Press the button you assigned to **Open Codex**, focus the message field and hold the voice button.
-
-> Find out why the sign-in button isn’t responding. Leave the code alone for now.
-
-Release the button, check the project and the transcript, then press OK to send. Scroll through the diagnosis and dictate a follow-up.
-
-> Go with the second fix and run the sign-in tests.
-
-EchoBox routes your remote’s audio and sends shortcuts. A dictation tool such as Typeless enters the text. Codex runs the task. **Releasing the voice button ends dictation. You decide when to send.**
+EchoBox routes microphone audio to a dictation tool such as Typeless. The tool transcribes the instruction into the active text field. A separate button assignment sends the text to the agent after review.
 
 ![Voice Input in dark mode showing the Fn trigger for Typeless and the steps to try dictation](Screenshots/echobox/voice-en.png)
 
 ## Codex controls
 
-Here’s a suggested layout for switching between projects. Set it up in **Buttons**.
+The following layout can be configured in **Buttons**.
 
 | Button | Action | Use |
 | --- | --- | --- |
@@ -38,37 +30,39 @@ Here’s a suggested layout for switching between projects. Set it up in **Butto
 | Hold OK | Focus Input Field | Return to the composer for a follow-up |
 | Up and Down | Page Up and Page Down | Read long replies and code changes |
 
-**Choose a Chat** works in the Codex and ChatGPT Mac apps. Expand the sidebar and keep the current conversation visible. You can also assign a button to open Claude or Cursor.
+**Choose a Chat** supports the Codex and ChatGPT desktop apps when the sidebar is open and the current conversation is visible. Dedicated buttons can also launch Claude or Cursor.
 
 ![Tap OK for Return or hold to copy](Screenshots/echobox/buttons-en.png)
 
 *The screenshot shows [Confirm & Copy](examples/quick-copy.json). For the layout above, change the long press from Copy to Focus Input Field.*
 
-Assign taps, double taps and long presses separately. Combine opening Codex, waiting and focusing the composer into one action. Save instructions you repeat, such as “Show me the plan before editing,” in Common Phrases. Profiles can switch automatically with the active app. [Try the sample profiles](#three-button-profiles).
+Each button supports separate actions for single, double and long presses. A sequence can launch Codex, wait for the window and focus the input field. Common Phrases stores frequently used instructions. [Button profiles](#three-button-profiles) can switch automatically with the active app.
 
 ## Global Navigation
 
-Assign Global Navigation to a spare button. Use the arrows to move the blue outline from the sidebar to the conversation, then press OK to click a control. Up and Down favor the current column. Reversing direction favors your previous selection if it’s still there.
+Global Navigation moves the selection between controls in the active window. The arrow keys move the blue outline and OK activates the selected control. Vertical navigation prioritizes controls in the same column. Reversing direction returns to the previous control when possible.
 
 <p align="center"><img src="Screenshots/echobox/navigation-en.png" width="600" alt="Arrows select, OK activates, hold OK for pointer mode, volume keys scroll"></p>
 
-The volume buttons scroll the highlighted pane. Hold to accelerate and release to slow down. For a button the outline skips, hold OK to switch to the pointer. Press Back to resume selection. Exit to restore your usual bindings.
+The volume buttons scroll the selected pane. Holding a button accelerates scrolling. For controls that do not support selection, hold OK to use the pointer and press Back to resume selection. Exiting Global Navigation restores the original bindings.
 
 ## Voice indicators in the menu bar
 
 ![Live waveform, timer ring and battery with elapsed seconds](Screenshots/echobox/menu-en.png)
 
-Watch the waveform for audio activity, use the ring to track the first minute or see battery level while idle and exact seconds while speaking. Set separate yellow and red time reminders.
+The menu bar can display a live waveform, a 60-second timer ring or elapsed seconds with battery level shown while idle. Yellow and red alerts have independent time thresholds.
 
 ## Voice history and statistics
 
-Search by keyword or app to find an earlier instruction and copy it into another conversation. Enable audio retention to replay the original.
+Echo supports full-text search and filtering by app. Saved instructions can be copied into another conversation. Audio playback is available when recording retention is enabled.
 
 ![Search, audio playback and weekly usage](Screenshots/echobox/echo-en.png)
 
-*Sample data. Statistics include daily and weekly voice duration, a button heatmap, gesture counts and estimated time per profile.*
+*Illustration with sample data.*
 
-History is off by default. Choose which apps to include and keep entries for 7, 30 or 90 days, or indefinitely. Local agents need separate permission to query history over MCP. Dictation works without history or MCP. Your dictation tool determines how it handles audio.
+Statistics include daily and weekly voice duration, a button heatmap, gesture counts and estimated time per profile.
+
+History is disabled by default. Recording can be limited to selected apps, with retention periods of 7, 30 or 90 days or indefinite storage. Access through MCP requires separate authorization. Voice input works independently of history and MCP. Audio processing depends on the selected dictation tool.
 
 **[Get EchoBox for Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)** · [Installation guide](#install-and-first-launch)
 
