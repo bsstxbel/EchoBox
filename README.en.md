@@ -1,4 +1,4 @@
-# <img src="Screenshots/echobox/app-icon.png" alt="" width="44" height="44" align="middle"> EchoBox · 回声盒
+# <img src="Screenshots/echobox/app-icon.png" alt="" width="40" height="40" align="left">&nbsp;EchoBox · 回声盒
 
 [简体中文](README.md) · [Install and first launch](#install-and-first-launch) · [Quick start](#quick-start) · [Codex controls](#codex-controls) · [Build from source](DOCUMENTATION.en.md)
 
