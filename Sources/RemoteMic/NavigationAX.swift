@@ -9,7 +9,8 @@ struct NavigationAX {
         let region: AXUIElement?
         let action: String
         var hoverOnly = false
-        var windowControl = false
+        var focusedInput = false
+        var searchInput = false
         var sidebarRow = false
         var sidebarHeader = false
         var sidebarFooter = false
@@ -51,15 +52,49 @@ struct NavigationAX {
     }
     func frame(_ node: AXUIElement) -> CGRect? { rect(value(node,"AXPosition"),value(node,"AXSize")) }
 
+    static func isPassThroughLayer(role: String?, classes: [String], empty: Bool) -> Bool {
+        role == "AXGroup" && empty && classes.contains("pointer-events-none") &&
+            classes.contains("fixed") && classes.contains("inset-0")
+    }
+
     func contains(_ root: AXUIElement, _ point: CGPoint) -> Bool {
+        var cache = [AXUIElement:AXUIElement]()
+        return contains(root,point,overlays:&cache)
+    }
+
+    private func contains(_ root: AXUIElement, _ point: CGPoint,
+                          overlays: inout [AXUIElement:AXUIElement]) -> Bool {
         var hit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(app,Float(point.x),Float(point.y),&hit) == .success else { return false }
+        guard AXUIElementCopyElementAtPosition(app,Float(point.x),Float(point.y),&hit) == .success,
+              let leaf = hit else { return false }
+        if CFEqual(leaf,root) { return true }
+        // Chromium may report a transparent, pointer-inert paint layer for
+        // every coordinate. Only trust a live, same-window target beneath it.
+        if codex {
+            if overlays[leaf] == nil,
+               let classes = value(leaf,"AXDOMClassList") as? [String],
+               classes.contains("pointer-events-none"),
+               Self.isPassThroughLayer(role:value(leaf,"AXRole") as? String,classes:classes,
+                   empty:(value(leaf,"AXChildren") as? [AXUIElement])?.isEmpty == true),
+               let window = element(leaf,"AXWindow"), let bounds = frame(window),
+               let cover = frame(leaf), cover.insetBy(dx:-2,dy:-2).contains(bounds) {
+                overlays[leaf] = window
+            }
+            if let window = overlays[leaf] {
+                return root == window || (element(root,"AXWindow") == window &&
+                    frame(root)?.contains(point) == true && value(root,"AXHidden") as? Bool != true)
+            }
+        }
         for _ in 0..<40 {
             guard let node = hit else { break }
             if CFEqual(node,root) { return true }
             hit = element(node,"AXParent")
         }
         return false
+    }
+
+    static func isWindowControl(_ subrole: String) -> Bool {
+        ["AXCloseButton","AXMinimizeButton","AXZoomButton","AXFullScreenButton"].contains(subrole)
     }
 
     // AX routes same-process requests directly into AppKit/SwiftUI, including
@@ -139,6 +174,7 @@ struct NavigationAX {
                   let a = raw as? [AnyObject], a.count == 9, a[8] as? Bool != true, let role = a[0] as? String else { continue }
             if ["AXStaticText","AXScrollBar","AXSplitter","AXMenuBar"].contains(role) { continue }
             let sub = a[1] as? String ?? ""
+            if Self.isWindowControl(sub) { continue }
             let box = rect(a[2],a[3])
             if role == "AXWebArea" && codex { webDepth = depth }
             // Codex mounts its composer popovers as siblings of the full-size web app.
@@ -178,7 +214,10 @@ struct NavigationAX {
                 else { action = nil }
                 if let action, f.width >= 4, f.height >= 4 {
                     var item = Item(node:node,frame:f,role:role,region:layer ?? region,action:action)
-                    item.windowControl = ["AXCloseButton","AXMinimizeButton","AXZoomButton","AXFullScreenButton"].contains(sub)
+                    if ["AXTextField","AXTextArea","AXComboBox","AXSearchField"].contains(role) {
+                        item.focusedInput = value(node,"AXFocused") as? Bool == true
+                        item.searchInput = role == "AXSearchField" || sub == "AXSearchField"
+                    }
                     if codex && layer == nil && f.width <= 64 && f.height <= 48 {
                         item.hoverOnly = Self.needsHover(value(node,"AXDOMClassList") as? [String] ?? [])
                     }
@@ -194,9 +233,10 @@ struct NavigationAX {
                                       region:region, webDepth:webDepth))
             }
         }
+        var overlays = [AXUIElement:AXUIElement]()
         var unique = Set<String>()
         var filtered = items.filter {
-            ProcessInfo.processInfo.systemUptime < deadline && contains($0.node,$0.center) &&
+            ProcessInfo.processInfo.systemUptime < deadline && contains($0.node,$0.center,overlays:&overlays) &&
                 unique.insert(NSStringFromRect($0.frame.integral)).inserted
         }
         // Chromium sometimes gives both a wrapping group and its child a press action.
@@ -212,7 +252,7 @@ struct NavigationAX {
             filtered = filtered.map { item in
                 guard column.contains(item.center) else { return item }
                 return Item(node:item.node,frame:item.frame,role:item.role,region:region,action:item.action,
-                            hoverOnly:item.hoverOnly,windowControl:item.windowControl)
+                            hoverOnly:item.hoverOnly,focusedInput:item.focusedInput,searchInput:item.searchInput)
             }
         }
         // Codex exposes adjacent sidebar sections as separate AXLists without

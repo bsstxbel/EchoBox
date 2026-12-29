@@ -100,17 +100,41 @@ struct GlobalNavigationTests {
         #expect(GlobalNavigation.destination(controls,from:upper,direction:.down)?.node == lower.node)
     }
 
-    @Test func topOfSidebarCanReachAlignedWindowControls() {
-        var row = item(1,24,105)
-        var lights = [item(2,2,0,pane:nil),item(3,22,0,pane:nil),item(4,42,0,pane:nil)]
-        for index in lights.indices { lights[index].windowControl = true }
-        #expect(GlobalNavigation.destination([row]+lights,from:row,direction:.up) == nil)
-        row.atTop = true
-        #expect(GlobalNavigation.destination([row]+lights,from:row,direction:.up)?.node == lights[1].node)
+    @Test func excludeSystemWindowControls() {
+        for name in ["AXCloseButton","AXMinimizeButton","AXZoomButton","AXFullScreenButton"] {
+            #expect(NavigationAX.isWindowControl(name))
+        }
+        #expect(!NavigationAX.isWindowControl("AXToolbarButton"))
         let toggle = item(5,173,84,pane:nil)
         let distant = item(6,905,39,pane:nil)
-        #expect(GlobalNavigation.destination([toggle,distant]+lights,from:toggle,direction:.up) == nil)
-        #expect(GlobalNavigation.destination(lights,from:lights[1],direction:.right)?.node == lights[2].node)
+        #expect(GlobalNavigation.destination([toggle,distant],from:toggle,direction:.up) == nil)
+    }
+
+    @Test func onlyEmptyTransparentPaintLayerCanPassThrough() {
+        let classes = ["pointer-events-none","fixed","inset-0","[contain:paint]"]
+        #expect(NavigationAX.isPassThroughLayer(role:"AXGroup",classes:classes,empty:true))
+        #expect(!NavigationAX.isPassThroughLayer(role:"AXGroup",classes:classes,empty:false))
+        #expect(!NavigationAX.isPassThroughLayer(role:"AXDialog",classes:classes,empty:true))
+        #expect(!NavigationAX.isPassThroughLayer(role:"AXGroup",classes:["fixed","inset-0"],empty:true))
+    }
+
+    @Test func inputBeatsPointerAndToolbar() {
+        let button = item(1,0,0)
+        func field(_ id:Int32,_ role:String) -> NavigationAX.Item {
+            .init(node:AXUIElementCreateApplication(id),frame:CGRect(x:50,y:80,width:260,height:32),
+                  role:role,region:nil,action:"focus")
+        }
+        let editor = field(2,"AXTextArea"), search = field(3,"AXSearchField")
+        var text = field(4,"AXTextField")
+        func initial(_ items:[NavigationAX.Item]) -> AXUIElement? {
+            GlobalNavigation.initialTarget([button]+items,pointer:button.center)?.node
+        }
+        #expect(initial([search,text,editor]) == editor.node)
+        #expect(initial([search,text]) == text.node)
+        #expect(initial([search]) == search.node)
+        text.focusedInput = true
+        #expect(initial([text,editor]) == text.node)
+        #expect(initial([]) == button.node)
     }
 
     @Test func bottomBoundaryDoesNotUnlockUpwardScrolling() {

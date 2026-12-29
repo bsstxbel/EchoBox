@@ -6,9 +6,9 @@
 
 回声盒将小米蓝牙遥控器 2 Pro 接入 Mac，支持向 Codex 等 AI Agent 语音下达指令，并通过遥控器切换会话、浏览回复和查看代码变更。
 
-**[下载 DMG · Apple 芯片 Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)**　·　[应用 ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.zip)　·　[对应源码](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)
+**[下载 DMG · Apple 芯片 Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.dmg)**　·　[应用 ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.zip)　·　[对应源码](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/SHA256SUMS.txt)
 
-**1.0.0 预览版 3 · Build 56**　适用于 macOS 14 及以上，支持 RC003 和 RC003-MS。应用提供简体中文和英文界面。
+**1.0.0 预览版 4 · Build 59**　适用于 macOS 14 及以上，支持 RC003 和 RC003-MS。应用提供简体中文和英文界面。
 
 > 此预览版使用本地签名，未经 Apple 公证。macOS 可能阻止首次打开。请先核对下载来源和校验值，再按[图文教程](#安装与首次打开)操作。
 
@@ -40,6 +40,8 @@
 
 ## 全局导航
 
+开启后，选框优先落在输入框上。关闭、最小化、缩放和全屏按钮不参与导航。
+
 全局导航支持在当前窗口的侧边栏、正文和操作按钮之间移动。方向键控制蓝色选框，确定键执行所选操作。上下移动时优先选择同列控件，反向移动时优先返回上一位置。
 
 <p align="center"><img src="Screenshots/echobox/navigation-zh-Hans.png" width="600" alt="全局导航按键图解，方向键移动，确定键点击，长按切换指针，音量键滚动"></p>
@@ -64,7 +66,7 @@
 
 记录功能默认关闭，可限定记录范围，并选择保留 7 天、30 天、90 天或永久保存。本机 Agent 通过 MCP 访问历史记录需单独授权。语音输入可独立使用，无需开启记录或 MCP。音频处理方式取决于所选语音输入工具。
 
-**[下载回声盒 DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)** · [查看安装图解](#安装与首次打开)
+**[下载回声盒 DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.dmg)** · [查看安装图解](#安装与首次打开)
 
 ## 安装与首次打开
 
@@ -72,7 +74,7 @@
 
 ### 1. 下载并核对文件
 
-从[本项目的发布页](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.3)下载 [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg) 或 [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.zip)，两者包含相同的完整应用。升级前请在回声盒的「设置」中导出备份，再退出旧版。
+从[本项目的发布页](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.4)下载 [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.dmg) 或 [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.zip)，两者包含相同的完整应用。升级前请在回声盒的「设置」中导出备份，再退出旧版。
 
 <details>
 <summary>如何核对 SHA-256？</summary>
@@ -80,10 +82,10 @@
 若文件保存在「下载」文件夹，在「终端」中运行以下命令。下载 ZIP 时将文件名末尾的 `.dmg` 换成 `.zip`。
 
 ```sh
-shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.3-macos-arm64.dmg"
+shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.4-macos-arm64.dmg"
 ```
 
-将结果与 [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/SHA256SUMS.txt) 中同名文件的 64 位校验值逐位比对。此版本 DMG 的校验值为 `0cef18af82926ad7a4c064db1b06df9edfa90150f8cf313e28921361a69335f6`。**如果不一致，请勿打开。**
+将结果与 [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/SHA256SUMS.txt) 中同名文件的 64 位校验值逐位比对。此版本 DMG 的校验值为 `69d9ab283496c42e3668639ff2d9c624c970c479b38fa6bd96f9b9ef78c16d73`。**如果不一致，请勿打开。**
 
 </details>
 
@@ -171,6 +173,6 @@ python3 tools/check_profiles.py examples/*.json
 应用截图使用演示设备、应用列表和键位。安装图取自实际 DMG 窗口，系统设置图为示意。分享问题时请勿附上个人备份、录音、转写、日志或授权信息。
 ## 源码和许可
 
-[构建、测试与本机签名](DOCUMENTATION.md) · [版本说明](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.3) · [版权与来源](COPYRIGHT.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+[构建、测试与本机签名](DOCUMENTATION.md) · [版本说明](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.4) · [版权与来源](COPYRIGHT.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
 本仓库包含当前预览版的全部应用源码、资源、测试与打包脚本。代码采用 [GPL-3.0-only](LICENSE.md) 许可。示例和校验工具可以独立使用。

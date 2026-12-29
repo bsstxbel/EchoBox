@@ -51,6 +51,7 @@ final class GlobalNavigation {
     private var down: RemoteButton?
     private var pendingClick: AXUIElement?
     private var startedPointer = false
+    private var inputWaitUntil: TimeInterval = 0
     private var pausedUntil: TimeInterval = 0
     private var awaitingScroll = false
     private var scrollTimer: Timer?
@@ -75,6 +76,7 @@ final class GlobalNavigation {
             AXUIElementSetAttributeValue(client.app,"AXManualAccessibility" as CFString,kCFBooleanTrue)
         }
         owner = source
+        inputWaitUntil = now + 2
         ax = client
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval:0.48,repeats:true) { [weak self] _ in self?.refresh() }
@@ -117,6 +119,21 @@ final class GlobalNavigation {
         return peers.min { distance($0) < distance($1) }
     }
 
+    private static func isInput(_ item: Item) -> Bool {
+        ["AXTextArea","AXTextField","AXComboBox","AXSearchField"].contains(item.role)
+    }
+
+    static func initialTarget(_ items: [Item], pointer: CGPoint?) -> Item? {
+        let visible = items.filter { !$0.hoverOnly }
+        let fields = visible.filter(isInput)
+        if let focused = fields.first(where: { $0.focusedInput }) { return focused }
+        if let composer = fields.last(where: { $0.role == "AXTextArea" }) { return composer }
+        if let field = fields.first(where: { !$0.searchInput && $0.role != "AXSearchField" }) { return field }
+        if let search = fields.first { return search }
+        if let pointer, let hit = visible.first(where: { $0.frame.contains(pointer) }) { return hit }
+        return visible.first
+    }
+
     private func update(_ next: NavigationAX.Snapshot) {
         let old = snapshot
         let changed = old?.layer != next.layer || old?.window != next.window
@@ -140,16 +157,18 @@ final class GlobalNavigation {
             if !next.items.isEmpty { pointer = false }
         }
         snapshot = next
-        if let anchor {
+        // Web views can publish the editor after the first toolbar-only scan.
+        if old != nil && changed { inputWaitUntil = 0 }
+        if now < inputWaitUntil, let field = Self.initialTarget(next.items,pointer:nil),
+           Self.isInput(field) {
+            current = field
+            inputWaitUntil = 0
+        } else if let anchor {
             let choices = next.items.filter { !$0.hoverOnly || ($0.node == anchor.node && isHovered($0)) }
             current = Self.nearest(choices,to:anchor) ?? (changed ? choices.first : nil)
             if current == nil && anchor.hoverOnly { current = choices.first }
-        } else if next.layer != nil {
-            current = next.items.first
         } else {
-            let point = CGEvent(source:nil)?.location ?? .zero
-            current = next.items.first { $0.frame.contains(point) && !$0.hoverOnly } ??
-                next.items.last { $0.role == "AXTextArea" } ?? next.items.first { !$0.hoverOnly }
+            current = Self.initialTarget(next.items,pointer:next.layer == nil ? CGEvent(source:nil)?.location : nil)
         }
         if current?.node != anchor?.node { route = Route() }
         // Keep the region even across several pages containing only plain text.
@@ -187,7 +206,7 @@ final class GlobalNavigation {
     private static func sidebarTarget(_ all: [Item], _ origin: Item, _ key: RemoteButton) -> Item? {
         let base = origin.frame
         if !origin.sidebarRow {
-            guard !origin.sidebarFooter, !origin.windowControl, !origin.hoverOnly,
+            guard !origin.sidebarFooter, !origin.hoverOnly,
                   key == .up || key == .down, origin.sidebarHeader || base.width <= 48 else { return nil }
             let rows = all.filter {
                 $0.sidebarRow && $0.frame.minX <= base.midX && $0.frame.maxX >= base.midX
@@ -205,7 +224,7 @@ final class GlobalNavigation {
             }.min { abs($0.center.y-base.midY) < abs($1.center.y-base.midY) }
         }
         let above = all.filter {
-            !$0.sidebarRow && !$0.sidebarFooter && !$0.windowControl && !$0.hoverOnly &&
+            !$0.sidebarRow && !$0.sidebarFooter && !$0.hoverOnly &&
             $0.frame.maxY <= base.minY + 2 && $0.frame.maxY >= base.minY - 32 &&
             $0.center.x >= base.minX && $0.center.x <= base.maxX &&
             (key == .left ? $0.sidebarHeader :
@@ -217,14 +236,11 @@ final class GlobalNavigation {
 
     static func destination(_ all: [Item], from origin: Item, direction key: RemoteButton) -> Item? {
         // Sections of one visible sidebar share a column. Other panes require a scroll boundary.
-        // Window controls should never win a distant diagonal fallback.
         let vertical = key == .up || key == .down
         let atEdge = key == .up ? origin.atTop : origin.atBottom
         if let target = sidebarTarget(all,origin,key) { return target }
         let items = all.filter { item in
             if item.node == origin.node { return true }
-            if vertical && item.windowControl &&
-                abs(item.center.x - origin.center.x) > max(item.frame.width,origin.frame.width) / 2 { return false }
             // The wide list row overlaps multiple footer buttons. A smaller
             // button's horizontal center offset must not turn Down into Left.
             let enteringFooter = (origin.sidebarRow || origin.sidebarHeader) && item.sidebarFooter
@@ -256,7 +272,7 @@ final class GlobalNavigation {
             }
             // Distinct stacked viewports can both be visible even if their
             // accessibility providers expose no usable scroll position.
-            if !item.windowControl, !origin.sidebarRow, !item.sidebarRow,
+            if !origin.sidebarRow, !item.sidebarRow,
                let a = origin.regionFrame, let b = item.regionFrame,
                alignedRows(a,b), alignedRows(origin.frame,item.frame) {
                 let gap = key == .up ? a.minY - b.maxY : b.minY - a.maxY
@@ -331,6 +347,7 @@ final class GlobalNavigation {
         }
         guard held.insert(id).inserted else { return true }
         guard active else { close(); return true }
+        inputWaitUntil = 0
         stopMovement()
         queuedDirection = nil
         switch key {

@@ -5,7 +5,7 @@ repo="${0:A:h:h}"
 project="$repo"
 name='回声盒'
 version='1.0.0'
-build_number=56
+build_number=59
 stage="${1:-$project/builds/$version-build$build_number}"
 stage="${stage:a}"
 scratch="$project/work/current-swiftpm/build"
@@ -34,7 +34,11 @@ fi
 temp="$(mktemp -d "${TMPDIR:-/private/tmp}/echobox.XXXXXXXX")"
 trap 'rm -rf -- "$temp"' EXIT
 
-build=(xcrun swift build --disable-keychain --configuration release
+# Supply the Xcode SDK to SwiftPM for both compilation and linking.
+sdk_path="$(xcrun --sdk macosx --show-sdk-path)"
+sdk_version="$(xcrun --sdk macosx --show-sdk-version)"
+build=(xcrun swift build --disable-keychain --configuration release --sdk "$sdk_path"
+  -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker "$sdk_version"
   --scratch-path "$scratch"
   --cache-path "$project/work/current-swiftpm/cache"
   --config-path "$project/work/current-swiftpm/config"
@@ -54,6 +58,12 @@ cp -X "$bin/SayAllMCP" "$app/Contents/Helpers/"
 # those symbols in staging before signing, keeping the build cache untouched.
 for binary in "$app/Contents/MacOS/RemoteMic" "$app/Contents/Helpers/SayAllMCP"; do
   xcrun strip -S "$binary"
+  linked_sdk="$(xcrun otool -l "$binary" | awk '$1=="sdk" {print $2}')"
+  print -r -- "${binary:t} linked SDK $linked_sdk (Xcode $sdk_version)"
+  [[ "$linked_sdk" == "$sdk_version" && "${linked_sdk%%.*}" -ge 26 ]] || {
+    print -u2 "Unexpected macOS SDK. Stopping before signing."
+    exit 1
+  }
 done
 ditto --norsrc --noextattr --noacl "$repo/Resources/Fonts" "$resources/Fonts"
 for item in "$repo"/Resources/XiaomiStatusItem/*.png; do

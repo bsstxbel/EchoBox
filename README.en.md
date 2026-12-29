@@ -6,9 +6,9 @@
 
 EchoBox connects the Xiaomi Bluetooth Remote 2 Pro to your Mac. Use the remote to dictate instructions, switch conversations and review responses in Codex.
 
-**[Download DMG for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)**　·　[App ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.zip)　·　[Source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)
+**[Download DMG for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.dmg)**　·　[App ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.zip)　·　[Source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/SHA256SUMS.txt)
 
-**1.0.0 Preview 3 · Build 56**　macOS 14 or later · RC003 and RC003-MS · English and Simplified Chinese
+**1.0.0 Preview 4 · Build 59**　macOS 14 or later · RC003 and RC003-MS · English and Simplified Chinese
 
 > This preview is locally signed and has not been notarized by Apple. macOS may block the first launch. Check the download source and checksum before following the [illustrated guide](#install-and-first-launch).
 
@@ -40,6 +40,8 @@ Each button supports separate actions for single, double and long presses. A seq
 
 ## Global Navigation
 
+When you start navigation, the selection prioritizes input fields. It skips the window’s close, minimize, zoom and full-screen buttons.
+
 Global Navigation moves the selection between controls in the active window. The arrow keys move the blue outline and OK activates the selected control. Vertical navigation prioritizes controls in the same column. Reversing direction returns to the previous control when possible.
 
 <p align="center"><img src="Screenshots/echobox/navigation-en.png" width="600" alt="Arrows select, OK activates, hold OK for pointer mode, volume keys scroll"></p>
@@ -64,7 +66,7 @@ Statistics include daily and weekly voice duration, a button heatmap, gesture co
 
 History is disabled by default. Recording can be limited to selected apps, with retention periods of 7, 30 or 90 days or indefinite storage. Access through MCP requires separate authorization. Voice input works independently of history and MCP. Audio processing depends on the selected dictation tool.
 
-**[Get EchoBox for Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)** · [Installation guide](#install-and-first-launch)
+**[Get EchoBox for Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.dmg)** · [Installation guide](#install-and-first-launch)
 
 ## Install and first launch
 
@@ -72,7 +74,7 @@ From Preview 3 onward, go to **Settings → General → Software Update** to che
 
 ### 1. Download and verify
 
-Choose the [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg) or [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.zip) from the [project release page](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.3). Both contain the same complete app. If you are upgrading, export a backup in EchoBox **Settings** and quit the previous version first.
+Choose the [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.dmg) or [ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/EchoBox-1.0.0-preview.4-macos-arm64.zip) from the [project release page](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.4). Both contain the same complete app. If you are upgrading, export a backup in EchoBox **Settings** and quit the previous version first.
 
 <details>
 <summary>How do I verify the SHA-256 checksum?</summary>
@@ -80,10 +82,10 @@ Choose the [DMG](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-pr
 If you saved the file in Downloads, run this command in Terminal. For the app ZIP, change the filename extension from `.dmg` to `.zip`.
 
 ```sh
-shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.3-macos-arm64.dmg"
+shasum -a 256 "$HOME/Downloads/EchoBox-1.0.0-preview.4-macos-arm64.dmg"
 ```
 
-Compare all 64 characters with the entry for the same filename in [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/SHA256SUMS.txt). The DMG for this release has SHA-256 `0cef18af82926ad7a4c064db1b06df9edfa90150f8cf313e28921361a69335f6`. **Stop if the values differ.**
+Compare all 64 characters with the entry for the same filename in [SHA256SUMS.txt](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.4/SHA256SUMS.txt). The DMG for this release has SHA-256 `69d9ab283496c42e3668639ff2d9c624c970c479b38fa6bd96f9b9ef78c16d73`. **Stop if the values differ.**
 
 </details>
 
@@ -171,6 +173,6 @@ Run the checker’s own tests with `python3 -m unittest discover -s tools`.
 The app screenshots use demo data. The installation image shows the real Finder window. The settings image is an illustration. Keep personal backups, recordings, transcripts, logs and authorization details out of public reports.
 ## Source and license
 
-[Build, test and sign locally](DOCUMENTATION.en.md) · [Release notes](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.3) · [Copyright and attribution](COPYRIGHT.en.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Build, test and sign locally](DOCUMENTATION.en.md) · [Release notes](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.4) · [Copyright and attribution](COPYRIGHT.en.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 This repository includes the complete app source, resources, tests and packaging scripts for the preview. Code is licensed under [GPL-3.0-only](LICENSE.md). The examples and checker work independently.

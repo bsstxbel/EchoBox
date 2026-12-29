@@ -340,6 +340,8 @@ final class RC003Model {
         node.position = SCNVector3(x, y, 4.94)
         body.addChildNode(node)
         if metal {
+            // Recess the cap and its symbol together, preserving the full key travel.
+            node.pivot = SCNMatrix4MakeTranslation(0, 0, 0.36)
             node.geometry = turned([(r,-0.55), (r,0.30), (r-0.04,0.44), (r-0.14,0.55),
                                     (r-0.26,0.59), (r-0.48,0.59), (0,0.59)], metalCap)
         } else if name == "volume" {
