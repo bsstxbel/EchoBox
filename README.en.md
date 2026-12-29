@@ -2,9 +2,9 @@
 
 # EchoBox · 回声盒
 
-[简体中文](README.md) · [Install and first launch](#install-and-first-launch) · [Quick start](#quick-start) · [Profiles](#three-button-profiles) · [Build from source](DOCUMENTATION.en.md)
+[简体中文](README.md) · [Install and first launch](#install-and-first-launch) · [Quick start](#quick-start) · [Codex controls](#codex-controls) · [Build from source](DOCUMENTATION.en.md)
 
-**Turn your Xiaomi Bluetooth Remote 2 Pro into a one-handed controller for your Mac.** Flip through a PDF, switch Safari tabs and dictate a note without reaching for the keyboard.
+**Use your Xiaomi Bluetooth Remote 2 Pro to talk to coding agents on your Mac.** Hold the voice button to dictate a task, check the text and press OK to send. Read the reply, switch conversations and follow up from the same remote.
 
 **[Download DMG for Apple silicon](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)**　·　[App ZIP](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.zip)　·　[Source](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-source.zip)　·　[SHA-256](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)
 
@@ -12,59 +12,65 @@
 
 > This preview is locally signed and has not been notarized by Apple. macOS may block the first launch. Check the download source and checksum before following the [illustrated guide](#install-and-first-launch).
 
-## One remote, a different layout in every app
+## A conversation with Codex
 
-Tap OK for Return, double-tap to paste and hold to copy. Teach EchoBox your timing, then let it switch profiles as you move between apps. Try the [three ready-made profiles](#three-button-profiles) for copying text, reading PDFs and browsing Safari.
+You’re testing a site in Safari and the sign-in button does nothing. Press the button you assigned to **Open Codex**, focus the message field and hold the voice button.
+
+> Find out why the sign-in button isn’t responding. Leave the code alone for now.
+
+Release the button, check the project and the transcript, then press OK to send. Scroll through the diagnosis and dictate a follow-up.
+
+> Go with the second fix and run the sign-in tests.
+
+EchoBox routes your remote’s audio and sends shortcuts. A dictation tool such as Typeless enters the text. Codex runs the task. **Releasing the voice button ends dictation. You decide when to send.**
+
+![Voice Input in dark mode showing the Fn trigger for Typeless and the steps to try dictation](Screenshots/echobox/voice-en.png)
+
+## Codex controls
+
+Here’s a suggested layout for switching between projects. Set it up in **Buttons**.
+
+| Button | Action | Use |
+| --- | --- | --- |
+| Home | Open Codex | Return from your browser or editor |
+| Menu | Choose a Chat | Move with Up and Down, press OK to open or Back to cancel |
+| Tap OK | Return | Send after reviewing the text. Use ⌘ Return if your app requires it |
+| Hold OK | Focus Input Field | Return to the composer for a follow-up |
+| Up and Down | Page Up and Page Down | Read long replies and code changes |
+
+**Choose a Chat** works in the Codex and ChatGPT Mac apps. Expand the sidebar and keep the current conversation visible. You can also assign a button to open Claude or Cursor.
 
 ![Tap OK for Return or hold to copy](Screenshots/echobox/buttons-en.png)
 
-**Build a shortcut for an entire routine.** Open your notes app, wait for its window and focus the editor with a single press. Keep frequent replies in groups and choose one with the remote.
+*The screenshot shows [Confirm & Copy](examples/quick-copy.json). For the layout above, change the long press from Copy to Focus Input Field.*
 
-## Navigate a window from across the room
+Assign taps, double taps and long presses separately. Combine opening Codex, waiting and focusing the composer into one action. Save instructions you repeat, such as “Show me the plan before editing,” in Common Phrases. Profiles can switch automatically with the active app. [Try the sample profiles](#three-button-profiles).
 
-Bind **Global Navigation** to a spare button. Move down a sidebar, press right to enter the next pane and press OK to activate the highlighted control. Going back the other way now prioritizes your previous selection when it is still in place.
+## Global Navigation
+
+Assign Global Navigation to a spare button. Use the arrows to move the blue outline from the sidebar to the conversation, then press OK to click a control. Up and Down favor the current column. Reversing direction favors your previous selection if it’s still there.
 
 <p align="center"><img src="Screenshots/echobox/navigation-en.png" width="600" alt="Arrows select, OK activates, hold OK for pointer mode, volume keys scroll"></p>
 
-Hold a volume key to scroll the pane under the selection. For controls that the app does not expose to Accessibility, hold OK to steer the pointer, then press Back to resume selection.
+The volume buttons scroll the highlighted pane. Hold to accelerate and release to slow down. For a button the outline skips, hold OK to switch to the pointer. Press Back to resume selection. Exit to restore your usual bindings.
 
-## Three ways to see your voice in the menu bar
+## Voice indicators in the menu bar
 
 ![Live waveform, timer ring and battery with elapsed seconds](Screenshots/echobox/menu-en.png)
 
-Watch the waveform respond, glance at the ring or read the exact seconds. The last style shows battery level while idle. Set your own yellow and red time reminders.
+Watch the waveform for audio activity, use the ring to track the first minute or see battery level while idle and exact seconds while speaking. Set separate yellow and red time reminders.
 
-## Find the sentence you just dictated
+## Voice history and statistics
 
-With **Echo** history enabled for a supported app, search by a word or app name and copy the text into a note. Keep audio separately if you want to replay the original before quoting it.
+Search by keyword or app to find an earlier instruction and copy it into another conversation. Enable audio retention to replay the original.
 
 ![Search, audio playback and weekly usage](Screenshots/echobox/echo-en.png)
 
-*Illustration with sample data.*
+*Sample data. Statistics include daily and weekly voice duration, a button heatmap, gesture counts and estimated time per profile.*
 
-| What you want to know | Where to look |
-| --- | --- |
-| How much did I dictate this week? | Daily and weekly voice duration trends |
-| Which button deserves the easiest gesture? | Button counts and the heatmap |
-| Which layout do I actually use? | Profile activity and estimated time in use |
-
-History starts off. Choose allowed apps and keep entries for 7, 30 or 90 days, or indefinitely. Local MCP clients need separate permission. Your dictation tool has its own audio and privacy policies.
+History is off by default. Choose which apps to include and keep entries for 7, 30 or 90 days, or indefinitely. Local agents need separate permission to query history over MCP. Dictation works without history or MCP. Your dictation tool determines how it handles audio.
 
 **[Get EchoBox for Mac](https://github.com/bsstxbel/EchoBox/releases/download/v1.0.0-preview.3/EchoBox-1.0.0-preview.3-macos-arm64.dmg)** · [Installation guide](#install-and-first-launch)
-
-## Scroll the document, keep the sidebar still
-
-In **Focus**, choose the app, click **Learn Scroll Region** and select the document pane. Check the result with **Test Page Up** and **Test Page Down**. You can separately choose which text field should receive focus when the app opens.
-
-![Focus and Scrolling showing separate controls for the text field and scroll region in Notes](Screenshots/echobox/focus-en.png)
-
-## Hold to speak, release to finish
-
-In **Connect**, choose a two-channel virtual microphone. Select the same device as the input in your dictation tool. You can use an existing compatible device or install BlackHole 2ch separately.
-
-In **Voice**, choose the tool and match its shortcut. To try Typeless, click the test field, hold the voice button, speak and release. EchoBox sends the start and stop shortcuts. The dictation tool handles recognition and text entry.
-
-![Voice Input in dark mode showing the Fn trigger for Typeless and the steps to try dictation](Screenshots/echobox/voice-en.png)
 
 ## Install and first launch
 
@@ -106,14 +112,22 @@ If macOS **can’t verify the developer** or **can’t check the app for malicio
 ![Illustrated path through System Settings, Privacy and Security, and Security to Open Anyway for EchoBox](Screenshots/install/first-open-en.png)
 
 The illustration may differ from your version of macOS. [Apple’s guide](https://support.apple.com/en-us/guide/mac-help/mh40616/mac) notes that the button is available for about an hour after a launch attempt. If the DMG fails to mount without a security warning, you can download and verify the ZIP separately. For other alerts, see [Apple’s safety guidance](https://support.apple.com/en-us/102445).
-
 ## Quick start
 
-Button mapping and scrolling work without an audio driver. After opening the app, grant permissions for the features you use.
+You’ll need a dictation tool and a compatible two-channel virtual microphone for voice input. Button mapping and scrolling work without an audio driver.
 
 1. Pair the remote in macOS Bluetooth settings. Open **Connect** in EchoBox and check that the remote is connected.
 2. In **Settings**, check Bluetooth, Input Monitoring and Accessibility. Some versions of macOS label the last permission **Device Control and Data Access**.
-3. In **Buttons**, turn on **Custom Buttons**, select **OK** and assign **Copy** to **Long Press**. Select a line in Notes and hold OK. Move the cursor to an empty line and press ⌘V to check the result.
+3. In **Connect**, choose a two-channel virtual microphone such as BlackHole 2ch. Select the same device in your dictation tool.
+4. In **Voice**, match the shortcut to your dictation tool. Click the test field, hold the voice button and speak. Release and check the text.
+5. Enable **Custom Buttons** in **Buttons** and set up the [Codex controls](#codex-controls). In **Focus**, teach EchoBox the input field and the conversation pane so page turns scroll the reply.
+
+<details>
+<summary>Input and scroll region settings in Notes</summary>
+
+![Focus and Scrolling showing separate controls for the text field and scroll region in Notes](Screenshots/echobox/focus-en.png)
+
+</details>
 
 ## Three button profiles
 
@@ -161,7 +175,6 @@ Run the checker’s own tests with `python3 -m unittest discover -s tools`.
 </details>
 
 The app screenshots use demo data. The installation image shows the real Finder window. The settings image is an illustration. Keep personal backups, recordings, transcripts, logs and authorization details out of public reports.
-
 ## Source and license
 
 [Build, test and sign locally](DOCUMENTATION.en.md) · [Release notes](https://github.com/bsstxbel/EchoBox/releases/tag/v1.0.0-preview.3) · [Copyright and attribution](COPYRIGHT.en.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
